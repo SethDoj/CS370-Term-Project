@@ -32,6 +32,16 @@ static size_t slurp(const char *path, char *buf, size_t cap)
     return (size_t)n;
 }
 
+// Replace the file at path with exactly s.
+static void put(const char *path, const char *s)
+{
+    int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+
+    CHECK(fd >= 0 && write(fd, s, strlen(s)) == (ssize_t)strlen(s));
+    if (fd >= 0)
+        close(fd);
+}
+
 int main(void)
 {
     char dir[] = "/tmp/orchid-test-csvlog-XXXXXX";
@@ -47,11 +57,11 @@ int main(void)
     snprintf(path, sizeof path, "%s/t.csv", dir);
 
     // New file: header written once; reopening does not repeat it.
-    int fd = csvlog_open(path, "a,b,crc32");
+    int fd = csvlog_open(path, "a,b,crc32", NULL, 0);
     CHECK(fd >= 0);
     CHECK(csvlog_append(fd, "1,2") == 0);
     close(fd);
-    fd = csvlog_open(path, "a,b,crc32");
+    fd = csvlog_open(path, "a,b,crc32", NULL, 0);
     CHECK(fd >= 0);
     CHECK(csvlog_append(fd, "3,4") == 0);
     close(fd);
@@ -72,20 +82,21 @@ int main(void)
     CHECK(!csvlog_row_ok("1,2,2b0e6c9b", 12)); // lowercase is not what we write
     CHECK(!csvlog_row_ok("", 0));
 
-    // Torn last row (crash mid-write): reopen adds '\n' so the next row is whole.
+    // Torn last row (crash mid-write): reopen cuts it off so the next row is
+    // whole and nothing torn remains.
     fd = open(path, O_WRONLY | O_APPEND | O_CLOEXEC);
     CHECK(fd >= 0 && write(fd, "5,6,AB", 6) == 6);
     close(fd);
-    fd = csvlog_open(path, "a,b,crc32");
+    fd = csvlog_open(path, "a,b,crc32", NULL, 0);
     CHECK(fd >= 0);
     CHECK(csvlog_append(fd, "7,8") == 0);
     close(fd);
     slurp(path, buf, sizeof buf);
-    char *torn = strstr(buf, "5,6,AB\n");
-    CHECK(torn != NULL);
-    if (torn) {
-        char *next = torn + 7;
-        CHECK(!csvlog_row_ok(torn, 7));
+    CHECK(strstr(buf, "5,6,AB") == NULL);
+    char *prev = strstr(buf, "3,4,C1E91DC0\n");
+    CHECK(prev != NULL);
+    if (prev) {
+        char *next = prev + 13;
         CHECK(strncmp(next, "7,8,", 4) == 0 && csvlog_row_ok(next, strlen(next)));
     }
 
@@ -93,12 +104,81 @@ int main(void)
     char big[CSV_ROW_MAX];
     memset(big, 'x', sizeof big - 1);
     big[sizeof big - 1] = '\0';
-    fd = csvlog_open(path, "a,b,crc32");
+    fd = csvlog_open(path, "a,b,crc32", NULL, 0);
     CHECK(csvlog_append(fd, big) == -1);
     close(fd);
 
     // Unopenable path fails cleanly.
-    CHECK(csvlog_open("/nonexistent-dir/x.csv", "h") == -1);
+    CHECK(csvlog_open("/nonexistent-dir/x.csv", "h", NULL, 0) == -1);
+
+    // Tail repair: reopen cuts back to the last good line and reports it.
+    const char *good = "a,b,crc32\n1,2,2B0E6C9B\n3,4,C1E91DC0\n";
+    char last[CSV_ROW_MAX];
+
+    // A torn half-row is removed, not kept on a line of its own.
+    put(path, "a,b,crc32\n1,2,2B0E6C9B\n3,4,C1E91DC0\n5,6,AB");
+    fd = csvlog_open(path, "a,b,crc32", last, sizeof last);
+    CHECK(fd >= 0);
+    CHECK(strcmp(last, "3,4,C1E91DC0") == 0);
+    if (fd >= 0)
+        close(fd);
+    slurp(path, buf, sizeof buf);
+    CHECK(strcmp(buf, good) == 0);
+
+    // A whole line with a bad CRC at the tail is removed too.
+    put(path, "a,b,crc32\n1,2,2B0E6C9B\n3,4,C1E91DC0\n5,6,00000000\n");
+    fd = csvlog_open(path, "a,b,crc32", last, sizeof last);
+    CHECK(fd >= 0);
+    CHECK(strcmp(last, "3,4,C1E91DC0") == 0);
+    CHECK(fd >= 0 && csvlog_append(fd, "7,8") == 0);
+    if (fd >= 0)
+        close(fd);
+    slurp(path, buf, sizeof buf);
+    CHECK(strncmp(buf, good, strlen(good)) == 0 && strncmp(buf + strlen(good), "7,8,", 4) == 0);
+
+    // A long run of garbage with no newline (zero-filled block after power
+    // loss) is removed back to the last good row.
+    put(path, "a,b,crc32\n1,2,2B0E6C9B\n");
+    int pfd = open(path, O_WRONLY | O_APPEND | O_CLOEXEC);
+    char zeros[3 * CSV_ROW_MAX] = { 0 };
+    CHECK(pfd >= 0 && write(pfd, zeros, sizeof zeros) == (ssize_t)sizeof zeros);
+    if (pfd >= 0)
+        close(pfd);
+    fd = csvlog_open(path, "a,b,crc32", last, sizeof last);
+    CHECK(fd >= 0);
+    CHECK(strcmp(last, "1,2,2B0E6C9B") == 0);
+    if (fd >= 0)
+        close(fd);
+    CHECK(slurp(path, buf, sizeof buf) == strlen("a,b,crc32\n1,2,2B0E6C9B\n"));
+
+    // A bad row in the middle is kept: only the tail can be torn by a crash.
+    put(path, "a,b,crc32\n1,2,00000000\n3,4,C1E91DC0\n");
+    fd = csvlog_open(path, "a,b,crc32", last, sizeof last);
+    CHECK(fd >= 0);
+    CHECK(strcmp(last, "3,4,C1E91DC0") == 0);
+    if (fd >= 0)
+        close(fd);
+    slurp(path, buf, sizeof buf);
+    CHECK(strcmp(buf, "a,b,crc32\n1,2,00000000\n3,4,C1E91DC0\n") == 0);
+
+    // Header only: no data row to report, file untouched.
+    put(path, "a,b,crc32\n");
+    strcpy(last, "stale");
+    fd = csvlog_open(path, "a,b,crc32", last, sizeof last);
+    CHECK(fd >= 0 && last[0] == '\0');
+    if (fd >= 0)
+        close(fd);
+    slurp(path, buf, sizeof buf);
+    CHECK(strcmp(buf, "a,b,crc32\n") == 0);
+
+    // A torn header (crash while creating the file) is rewritten whole.
+    put(path, "a,b");
+    fd = csvlog_open(path, "a,b,crc32", last, sizeof last);
+    CHECK(fd >= 0 && last[0] == '\0');
+    if (fd >= 0)
+        close(fd);
+    slurp(path, buf, sizeof buf);
+    CHECK(strcmp(buf, "a,b,crc32\n") == 0);
 
     unlink(path);
     rmdir(dir);

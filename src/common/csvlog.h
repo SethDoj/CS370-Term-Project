@@ -9,9 +9,11 @@
 #define CSV_ROW_MAX 256
 
 // Open path for appending, creating it if needed. A new (empty) file gets
-// header plus "\n". If the file ends in a torn row (no final '\n'), a '\n' is
-// appended first so the next row starts on its own line. Returns fd or -1.
-int csvlog_open(const char *path, const char *header);
+// header plus "\n". An existing file is truncated back to its last good line
+// (a row with a valid CRC, or the header), removing a row torn by a crash.
+// If last is not NULL, it receives the last good data row without its '\n',
+// or "" if there is none. Returns fd or -1.
+int csvlog_open(const char *path, const char *header, char *last, size_t cap);
 
 // Append fields plus its CRC as one row and fdatasync. fields must not contain
 // '\n'. Returns 0, or -1 on error or if the row would exceed CSV_ROW_MAX.

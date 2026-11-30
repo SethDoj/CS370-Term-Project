@@ -22,8 +22,8 @@
    | hub  (single-threaded epoll loop: sockets, timerfd, signalfd)  |
    |   validate range, stamp time + sequence number                 |
    |     |-- append, ~4 rec/min --> storage layer (D)               |
-   |     |       CRC32 append-only log, one segment per day,        |
-   |     |       ~150 KB/day; state.bin via tmp + fsync + rename    |
+   |     |       one append-only CSV per sensor, CRC32 per row,     |
+   |     |       ~300 KB/day; torn tail cut off on restart          |
    |     |-- every 5 min --> analysis engine (our code)             |
    |             watering-event detection, drying rate vs. VPD,     |
    |             "days until dry" forecast with stated reason       |
@@ -66,9 +66,13 @@ we can name (a socket readable, a timer fired, a signal arrived).
   reporting `SENSOR_ERR` heartbeats; the system degrades and re-probes periodically instead of
   restarting in a loop.
 - **The drying model needs history that survives a power cut.** The drying-rate estimate is
-  built from days of readings. The hub is the only writer to a checksummed append-only log
-  (mechanism D). On restart it scans the newest segment and truncates at the first torn or
-  bad-CRC record, so we lose at most the record being written.
+  built from days of readings. The hub is the only writer to one append-only CSV per sensor
+  (`climate.csv`, `soil.csv`; mechanism D). Each row ends in its own CRC-32 and is written with a
+  single `write()` + `fdatasync`, so a crash can only tear the last row. On restart the hub cuts
+  each file back to its last row with a valid CRC and continues its sequence number from that
+  row, so we lose at most the record being written. A bad row earlier in a file is kept and
+  skipped by readers, so the good rows after it are not lost. No rotation: climate every 30 s
+  (~215 KB/day) plus soil every 60 s (~85 KB/day) is ~300 KB/day, about 110 MB a year.
 - **The sensors cooperate in one decision.** Temperature and RH give vapor-pressure deficit
   (VPD). The analysis fits soil drying rate against VPD and forecasts days until dry, which no
   single threshold on any one sensor can do.
