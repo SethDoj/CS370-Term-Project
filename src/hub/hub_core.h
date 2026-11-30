@@ -6,6 +6,7 @@
 
 #include "../common/record.h"
 
+#include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -16,12 +17,14 @@
 #define HUB_SOIL_HEADER "recv_time_utc,hub_seq,src_seq,status,raw_median,volts,n_ok,crc32"
 
 struct hub {
-    int fd[3]; // indexed by enum sensor_id; [0] unused
+    int fd[3]; // indexed by enum sensor_id; [0] unused; -1 = reopen before next write
     uint32_t seq[3]; // last hub_seq written per sensor
+    char dir[PATH_MAX];
 };
 
-// Open (creating if needed) the per-sensor CSV files in dir. Returns 0, or -1
-// with nothing left open.
+// Open (creating if needed) the per-sensor CSV files in dir, cutting off any
+// row torn by a crash, and continue hub_seq from each file's last good row.
+// Returns 0, or -1 with nothing left open.
 int hub_open(struct hub *h, const char *dir);
 
 void hub_close(struct hub *h);

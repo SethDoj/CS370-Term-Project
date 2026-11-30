@@ -3,8 +3,11 @@
 #include "../common/csvlog.h"
 #include "../common/log.h"
 
+#include <errno.h>
 #include <limits.h>
 #include <math.h>
+#include <stdlib.h>
+#include <string.h>
 #include <stdio.h>
 #include <time.h>
 #include <unistd.h>
@@ -17,27 +20,51 @@
 #define SOIL_V_MIN (-0.3) // ADS1115 input limits at a 3.3 V supply
 #define SOIL_V_MAX 3.6
 
-static int open_one(const char *dir, const char *name, const char *header)
+// Open (or reopen, repairing a torn tail) one sensor's file and set its
+// hub_seq from the last good row. Returns 0 or -1.
+static int open_one(struct hub *h, enum sensor_id id)
 {
+    const char *name = (id == SENSOR_CLIMATE) ? HUB_CLIMATE_FILE : HUB_SOIL_FILE;
+    const char *header = (id == SENSOR_CLIMATE) ? HUB_CLIMATE_HEADER : HUB_SOIL_HEADER;
     char path[PATH_MAX];
-    int n = snprintf(path, sizeof path, "%s/%s", dir, name);
+    char last[CSV_ROW_MAX];
+    int n = snprintf(path, sizeof path, "%s/%s", h->dir, name);
 
     if (n < 0 || (size_t)n >= sizeof path) {
-        log_msg(LVL_ERROR, "event=config_error why=path_too_long dir=%s", dir);
+        log_msg(LVL_ERROR, "event=config_error why=path_too_long dir=%s", h->dir);
         return -1;
     }
-    return csvlog_open(path, header);
+    h->fd[id] = csvlog_open(path, header, last, sizeof last);
+    if (h->fd[id] < 0)
+        return -1;
+
+    // Row: recv_time,hub_seq,... ; no data row yet means hub_seq starts at 1.
+    const char *comma = strchr(last, ',');
+    unsigned long seq = 0;
+    if (comma != NULL) {
+        char *end;
+        errno = 0;
+        seq = strtoul(comma + 1, &end, 10);
+        if (errno != 0 || *end != ',' || seq > UINT32_MAX) {
+            log_msg(LVL_WARN, "event=bad_last_seq file=%s", name);
+            seq = 0;
+        }
+    }
+    h->seq[id] = (uint32_t)seq;
+    log_msg(LVL_INFO, "event=storage_open file=%s last_seq=%u", name, h->seq[id]);
+    return 0;
 }
 
 int hub_open(struct hub *h, const char *dir)
 {
     *h = (struct hub){ .fd = { -1, -1, -1 } };
 
-    h->fd[SENSOR_CLIMATE] = open_one(dir, HUB_CLIMATE_FILE, HUB_CLIMATE_HEADER);
-    if (h->fd[SENSOR_CLIMATE] < 0)
-        goto fail;
-    h->fd[SENSOR_SOIL] = open_one(dir, HUB_SOIL_FILE, HUB_SOIL_HEADER);
-    if (h->fd[SENSOR_SOIL] < 0)
+    if (strlen(dir) >= sizeof h->dir) {
+        log_msg(LVL_ERROR, "event=config_error why=path_too_long dir=%s", dir);
+        return -1;
+    }
+    strcpy(h->dir, dir);
+    if (open_one(h, SENSOR_CLIMATE) != 0 || open_one(h, SENSOR_SOIL) != 0)
         goto fail;
     return 0;
 
@@ -131,8 +158,15 @@ int hub_handle_msg(struct hub *h, const void *buf, size_t len)
         log_msg(LVL_ERROR, "event=row_format_failed sensor=%u", r.sensor_id);
         return HUB_STORE_FAILED;
     }
-    if (csvlog_append(h->fd[r.sensor_id], row) != 0)
+    // A file closed after a failed append is reopened here, which cuts off any
+    // half-written row so this one starts on its own line.
+    if (h->fd[r.sensor_id] < 0 && open_one(h, r.sensor_id) != 0)
         return HUB_STORE_FAILED;
+    if (csvlog_append(h->fd[r.sensor_id], row) != 0) {
+        close(h->fd[r.sensor_id]);
+        h->fd[r.sensor_id] = -1;
+        return HUB_STORE_FAILED;
+    }
     h->seq[r.sensor_id] = seq;
     return HUB_WRITTEN;
 }

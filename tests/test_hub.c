@@ -163,6 +163,37 @@ int main(void)
     slurp(spath, buf, sizeof buf);
     CHECK(strstr(buf + 1, "recv_time_utc") == NULL);
     CHECK((l = line_at(buf, 5)) && strstr(l, ",5,OK,100,0.0125,16,") != NULL);
+    // hub_seq continues from the file (5), not from 1.
+    CHECK((l = line_at(buf, 5)) && body_is(l, ",5,5,OK,100,0.0125,16"));
+
+    // A row torn by a crash is cut off on reopen and hub_seq still continues.
+    int tfd = open(spath, O_WRONLY | O_APPEND | O_CLOEXEC);
+    CHECK(tfd >= 0 && write(tfd, "2026-01-01T00:00", 16) == 16);
+    if (tfd >= 0)
+        close(tfd);
+    CHECK(hub_open(&h, dir) == 0);
+    r = soil(6, REC_OK, 200, 0.025, 16);
+    CHECK(hub_handle_msg(&h, &r, sizeof r) == HUB_WRITTEN);
+    hub_close(&h);
+    slurp(spath, buf, sizeof buf);
+    CHECK(strstr(buf, "2026-01-01T00:00") == NULL);
+    CHECK((l = line_at(buf, 6)) && body_is(l, ",6,6,OK,200,0.0250,16"));
+    CHECK(line_at(buf, 7) == NULL);
+
+    // After a failed append the file is reopened (and repaired) before the
+    // next write. Simulate a full disk by swapping in /dev/full (ENOSPC).
+    CHECK(hub_open(&h, dir) == 0);
+    close(h.fd[SENSOR_SOIL]);
+    h.fd[SENSOR_SOIL] = open("/dev/full", O_WRONLY | O_CLOEXEC);
+    CHECK(h.fd[SENSOR_SOIL] >= 0);
+    r = soil(7, REC_OK, 300, 0.0375, 16);
+    CHECK(hub_handle_msg(&h, &r, sizeof r) == HUB_STORE_FAILED);
+    CHECK(h.fd[SENSOR_SOIL] == -1);
+    r = soil(8, REC_OK, 400, 0.05, 16);
+    CHECK(hub_handle_msg(&h, &r, sizeof r) == HUB_WRITTEN);
+    hub_close(&h);
+    slurp(spath, buf, sizeof buf);
+    CHECK((l = line_at(buf, 7)) && body_is(l, ",7,8,OK,400,0.0500,16"));
 
     // SOCK_SEQPACKET keeps each record one message, even when queued back to back.
     int sp[2];
