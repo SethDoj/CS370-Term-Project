@@ -3,17 +3,17 @@
 ## 1. Architecture
 
 ```
-  SHT40 temp/RH        VEML7700 light        Capacitive soil probe (analog)
-  I2C 0x44             I2C 0x10                     |
-      |                    |                  ADC: ADS1115
-      |                    |                        |
+  SHT40 temp/RH                        Capacitive soil probe (analog)
+  I2C 0x44                                          |
+      |                                       ADC: ADS1115
+      |                                             |
  ==== kernel space: stock i2c-dev (/dev/i2c-1) and spidev (/dev/spidev0.0); no custom driver ====
-      |                    |                        |
- climate_sampler      light_sampler           soil_sampler            one process per sensor,
- 1 read / 30 s        1 read / 60 s           16 reads -> median,     single-threaded
+      |                                             |
+ climate_sampler                              soil_sampler       one process per sensor,
+ 1 read / 30 s                             16 reads -> median,     single-threaded
                                               1 rec / 60 s
-      |                    |                        |
-      |  record: ~32 B, 2/min    1/min              |  1/min
+      |                                             |
+      |  record: ~32 B, 2/min                       |  1/min
       |  heartbeat: 1 / 10 s from every sampler     |
       \____________________|________________________/
                            |  Unix domain socket, SOCK_SEQPACKET
@@ -44,7 +44,6 @@
 |---|---|---|
 | supervisor | Starts, watches and restarts every other process; writes the hourly heartbeat log | 1 |
 | climate_sampler | Reads the SHT40 (temperature, relative humidity) | 1 |
-| light_sampler | Reads the VEML7700 (lux); optional sensor | 1 |
 | soil_sampler | Reads the soil probe through the ADC | 1 |
 | hub | Aggregates records, sole writer to storage, runs analysis | 1 |
 | interface | Serves current status and recommendation on the LAN | 1 |
@@ -89,7 +88,5 @@ and no lock can be left held by a process that died mid-write.
 - The soil probe is analog and the Pi has no analog inputs, so an ADC is required. We had planned
   an MCP3008 on SPI to keep the probe off the I2C bus, but the ADC purchased is an **ADS1115
   (I2C, 0x48)**, which soil_sampler now uses (single-shot AIN0, ±4.096 V, median of 16 reads).
-  The soil probe therefore shares I2C bus 1 with the SHT40 and VEML7700; a bus lockup now
+  The soil probe therefore shares I2C bus 1 with the SHT40; a bus lockup now
   takes out all three sensors, not two.
-- The SHT40 and VEML7700 share I2C bus 1. A bus lockup would affect both together despite
-  their separate processes; this is recorded in the failure-mode table.
