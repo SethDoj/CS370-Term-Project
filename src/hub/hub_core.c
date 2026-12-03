@@ -58,6 +58,7 @@ static int open_one(struct hub *h, enum sensor_id id)
 int hub_open(struct hub *h, const char *dir)
 {
     *h = (struct hub){ .fd = { -1, -1, -1 } };
+    analysis_init(&h->an);
 
     if (strlen(dir) >= sizeof h->dir) {
         log_msg(LVL_ERROR, "event=config_error why=path_too_long dir=%s", dir);
@@ -66,6 +67,8 @@ int hub_open(struct hub *h, const char *dir)
     strcpy(h->dir, dir);
     if (open_one(h, SENSOR_CLIMATE) != 0 || open_one(h, SENSOR_SOIL) != 0)
         goto fail;
+    // Opened first so any torn tail is already cut off before we read.
+    analysis_load_csv(&h->an, h->dir, (int64_t)time(NULL));
     return 0;
 
 fail:
@@ -103,12 +106,11 @@ static void validate(struct record *r)
 }
 
 // "2026-10-28T18:00:00.123Z", same shape as log lines.
-static void format_now(char *buf, size_t cap)
+static void format_time(char *buf, size_t cap, struct timespec ts)
 {
-    struct timespec ts = { 0 };
     struct tm tm;
 
-    if (clock_gettime(CLOCK_REALTIME, &ts) != 0 || gmtime_r(&ts.tv_sec, &tm) == NULL) {
+    if (gmtime_r(&ts.tv_sec, &tm) == NULL) {
         ts = (struct timespec){ 0 };
         gmtime_r(&ts.tv_sec, &tm);
     }
@@ -141,6 +143,7 @@ static int format_row(char *row, size_t cap, const char *when, uint32_t hub_seq,
 int hub_handle_msg(struct hub *h, const void *buf, size_t len)
 {
     struct record r;
+    struct timespec now = { 0 };
     char when[32];
     char row[CSV_ROW_MAX];
     const char *why = record_check(buf, len, &r);
@@ -150,7 +153,10 @@ int hub_handle_msg(struct hub *h, const void *buf, size_t len)
         return HUB_REJECTED;
     }
     validate(&r);
-    format_now(when, sizeof when);
+    // One clock read: the CSV row and the analysis see the same receive time.
+    if (clock_gettime(CLOCK_REALTIME, &now) != 0)
+        now = (struct timespec){ 0 };
+    format_time(when, sizeof when, now);
 
     uint32_t seq = h->seq[r.sensor_id] + 1;
     int n = format_row(row, sizeof row, when, seq, &r);
@@ -168,5 +174,12 @@ int hub_handle_msg(struct hub *h, const void *buf, size_t len)
         return HUB_STORE_FAILED;
     }
     h->seq[r.sensor_id] = seq;
+    // Only stored readings are analyzed, so a restart rebuilds the same state.
+    if (r.status == REC_OK || r.status == REC_PARTIAL) {
+        if (r.sensor_id == SENSOR_CLIMATE)
+            analysis_add_climate(&h->an, now.tv_sec, r.value[0], r.value[1]);
+        else
+            analysis_add_soil(&h->an, now.tv_sec, r.value[0]);
+    }
     return HUB_WRITTEN;
 }

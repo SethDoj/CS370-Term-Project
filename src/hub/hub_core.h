@@ -4,6 +4,7 @@
 #ifndef ORCHID_HUB_CORE_H
 #define ORCHID_HUB_CORE_H
 
+#include "../analysis/analysis.h"
 #include "../common/record.h"
 
 #include <limits.h>
@@ -20,10 +21,13 @@ struct hub {
     int fd[3]; // indexed by enum sensor_id; [0] unused; -1 = reopen before next write
     uint32_t seq[3]; // last hub_seq written per sensor
     char dir[PATH_MAX];
+    struct analysis an; // fed every good record; seeded from the files by hub_open
 };
 
 // Open (creating if needed) the per-sensor CSV files in dir, cutting off any
 // row torn by a crash, and continue hub_seq from each file's last good row.
+// Then seed h->an (default calibration) from the last 7 days of those files;
+// a load error only costs history and is logged.
 // Returns 0, or -1 with nothing left open.
 int hub_open(struct hub *h, const char *dir);
 
