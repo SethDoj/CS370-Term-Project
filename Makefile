@@ -7,19 +7,21 @@ CSTD    := $(shell $(CC) -std=c23 -E -x c /dev/null >/dev/null 2>&1 && echo c23 
 $(info cc: $(CC) $(shell $(CC) -dumpfullversion) | std: -std=$(CSTD))
 CFLAGS  := -std=$(CSTD) -D_GNU_SOURCE -Wall -Wextra -Werror -Wvla -O2 -g $(EXTRA_CFLAGS)
 LDFLAGS := $(EXTRA_LDFLAGS)
+LDLIBS  := -lm
 
 BUILD   ?= build
 RUNNER  ?=
 
 COMMON_OBJS  := $(addprefix $(BUILD)/common/,log.o crc.o i2c.o child.o record.o csvlog.o sampler.o)
 SENSOR_OBJS  := $(BUILD)/sensors/sht40.o $(BUILD)/sensors/ads1115.o
-HUB_OBJS     := $(BUILD)/hub/hub_core.o
+ANALYSIS_OBJS := $(BUILD)/analysis/analysis.o $(BUILD)/analysis/analysis_load.o
+HUB_OBJS     := $(BUILD)/hub/hub_core.o $(ANALYSIS_OBJS)
 LIB_OBJS     := $(COMMON_OBJS) $(SENSOR_OBJS) $(HUB_OBJS)
 SUP_OBJS     := $(BUILD)/supervisor/backoff.o $(BUILD)/supervisor/child.o
 BINS         := $(BUILD)/bin/hub $(BUILD)/bin/climate_sampler $(BUILD)/bin/soil_sampler \
                 $(BUILD)/supervisor/supervisor $(BUILD)/stub/fake_child
 UNIT_TESTS   := $(addprefix $(BUILD)/tests/,test_log test_crc test_record test_csvlog \
-                test_sht40 test_ads1115 test_hub test_backoff)
+                test_sht40 test_ads1115 test_hub test_backoff test_analysis)
 SCRIPT_TESTS := tests/test_fake_child.sh tests/test_supervisor.sh
 SUP_RUNNER   ?=
 
@@ -35,7 +37,7 @@ $(BUILD)/%.o: src/%.c $(wildcard src/*/*.h)
 
 $(BUILD)/bin/hub: $(BUILD)/hub/hub.o $(HUB_OBJS) $(COMMON_OBJS)
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS) $(LDLIBS)
 
 $(BUILD)/bin/%_sampler: $(BUILD)/%_sampler.o $(SENSOR_OBJS) $(COMMON_OBJS)
 	@mkdir -p $(dir $@)
@@ -51,7 +53,7 @@ $(BUILD)/stub/fake_child: $(BUILD)/stub/fake_child.o $(BUILD)/common/log.o
 
 $(BUILD)/tests/%: tests/%.c $(LIB_OBJS)
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS) $(LDLIBS)
 
 $(BUILD)/tests/test_backoff: $(SUP_OBJS)
 
