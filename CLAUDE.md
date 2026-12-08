@@ -1,6 +1,6 @@
 # <Orchid Sitter>: team rules
 ## Project
-A Raspberry Pi 4 device that tells an orchid owner when to water. Inputs: soil moisture (capacitive probe via ADC), temperature/humidity (SHT40), light (VEML7700). Menu mechanisms: E (multi-process supervision) and D (crash-consistent storage). See PROBLEM.md, DESIGN.md. Current target (M3): both sensors -> real pipeline -> real storage, one mechanism live. Build order: supervisor (with stub children) -> samplers -> hub/storage -> analysis
+A Raspberry Pi 4 device that tells an orchid owner when to water. Inputs: soil moisture (capacitive probe via ADC), temperature/humidity (SHT40). A VEML7700 light sensor was bought but is not used (see DESIGN.md §5). Menu mechanisms: E (multi-process supervision) and D (crash-consistent storage). See PROBLEM.md, DESIGN.md. Current target (M3): both sensors -> real pipeline -> real storage, one mechanism live. Build order: supervisor (with stub children) -> samplers -> hub/storage -> analysis
 ## Commands
 - Build: ‘make‘ Cross/deploy: ‘make deploy PI=pi@<host>‘
 - Tests: ‘make test‘ Sanitizers: ‘make asan‘ Valgrind: ‘make memcheck‘

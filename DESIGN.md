@@ -1,92 +1,193 @@
 # Design Document – Orchid Sitter (A B Lopez Alvarado, Seth Glasser)
 
+This is the design as it ended; §9 lists what the M2 version got wrong. Items marked
+**(planned)** are designed but not yet in the code; everything else matches `src/`.
+
 ## 1. Architecture
 
 ```
-  SHT40 temp/RH                        Capacitive soil probe (analog)
-  I2C 0x44                                          |
-      |                                       ADC: ADS1115
-      |                                             |
- ==== kernel space: stock i2c-dev (/dev/i2c-1) and spidev (/dev/spidev0.0); no custom driver ====
-      |                                             |
- climate_sampler                              soil_sampler       one process per sensor,
- 1 read / 30 s                             16 reads -> median,     single-threaded
-                                              1 rec / 60 s
-      |                                             |
-      |  record: ~32 B, 2/min                       |  1/min
-      |  heartbeat: 1 / 10 s from every sampler     |
-      \____________________|________________________/
-                           |  Unix domain socket, SOCK_SEQPACKET
-                           v
+  SHT40 temp/RH                               Capacitive soil probe (analog)
+  I2C 0x44                                              |  analog volts, continuous
+      |  1 read / 30 s                          ADS1115 ADC, I2C 0x48
+      |                                                 |  16 conversions / 60 s
+ ===== kernel space: stock i2c-dev on bus 1 (/dev/i2c-1); no custom driver =====
+      |                                                 |
+ climate_sampler                                  soil_sampler
+ 1 read / 30 s                                    16 conversions -> median, 1 record / 60 s
+      |  40 B record, 2 / min                           |  40 B record, 1 / min
+      \_______________________    _____________________/
+                              v  v   Unix domain socket, SOCK_SEQPACKET
    +----------------------------------------------------------------+
    | hub  (single-threaded epoll loop: sockets, timerfd, signalfd)  |
-   |   validate range, stamp time + sequence number                 |
-   |     |-- append, ~4 rec/min --> storage layer (D)               |
-   |     |       one append-only CSV per sensor, CRC32 per row,     |
-   |     |       ~300 KB/day; torn tail cut off on restart          |
-   |     |-- every 5 min --> analysis engine (our code)             |
-   |             watering-event detection, drying rate vs. VPD,     |
-   |             "days until dry" forecast with stated reason       |
+   |   check record CRC, range-check values, stamp time + hub_seq   |
+   |     |-- append, 3 rows / min --> storage layer (D)             |
+   |     |       climate.csv, soil.csv: append-only, CRC-32 and     |
+   |     |       fdatasync per row, ~300 KB/day on ext4/SD          |
+   |     |-- every 5 min --> analysis engine (planned)              |
+   |             watering detection, drying rate vs. VPD, forecast  |
    +----------------------------------------------------------------+
-                           |  status snapshot, 1 / 10 s (read-only)
-                           v
-                 interface: LAN status page / CLI
+                              |  status snapshot, 1 / 10 s, read-only (planned)
+                              v
+                    interface: LAN status page (planned)
 
- supervisor (root of the process tree)
-   fork/exec of every process above; SIGCHLD -> restart with exponential backoff
-   no heartbeat for > 30 s -> SIGKILL + restart
-   hourly log line: per-process liveness, RSS, cumulative record/fault counts
+ supervisor (mechanism E): fork/exec of every process above, heartbeat pipe on fd 3
+   <-- heartbeat: 1 byte / 5 s from every child (contract: <= 10 s)
+   SIGCHLD -> restart with backoff (1 s doubling, cap 60 s, reset after 5 min up)
+   exit 1 (config error) -> logged, not restarted; children get PR_SET_PDEATHSIG
+   no heartbeat for > 30 s -> SIGKILL + restart (planned)
+   hourly log line: liveness, RSS, cumulative record/fault counts (planned)
 ```
 
-### 1.1 Processes and threads
-
-| Process | Role | Threads |
+| Process | Role | Status |
 |---|---|---|
-| supervisor | Starts, watches and restarts every other process; writes the hourly heartbeat log | 1 |
-| climate_sampler | Reads the SHT40 (temperature, relative humidity) | 1 |
-| soil_sampler | Reads the soil probe through the ADC | 1 |
-| hub | Aggregates records, sole writer to storage, runs analysis | 1 |
-| interface | Serves current status and recommendation on the LAN | 1 |
+| supervisor | Starts, watches and restarts every other process; hourly status log | Built (timeout kill and hourly line planned) |
+| climate_sampler | Reads the SHT40 every 30 s | Built |
+| soil_sampler | Reads the soil probe through the ADS1115 every 60 s | Built |
+| hub | Aggregates records, sole writer to storage, runs analysis | Built (analysis planned) |
+| interface | Serves status and recommendation on the LAN | Planned |
 
-No process uses threads. Each one is a single event loop, so every wake-up has a single cause
-we can name (a socket readable, a timer fired, a signal arrived).
+Every process is one thread running one event loop (`poll`/`epoll` over a signalfd, timerfds
+and sockets), so every wake-up has a single cause we can name.
 
-### 1.2 Why this shape: from the user's needs
+### 1.1 Why this shape: from the user's needs
 
-- **The device must be awake for days unattended.** An orchid dries over 4–10 days; a device
-  that silently stops recording puts the user back on calendar watering. Hence a supervisor
-  that survives any child dying (mechanism E).
-- **One failed sensor must not cost us the others.** Each sensor lives in its own process, so a
-  hung I2C read or a crash in one sampler cannot stop the others. The hub marks that channel
-  `DEGRADED` and the analysis hedges its advice (for example "no humidity data; forecast from
-  soil moisture only").
-- **A crash and an unplug are different failures.** A crashed sampler closes its socket and
-  raises SIGCHLD; the supervisor restarts it. An unplugged sensor leaves its process alive and
-  reporting `SENSOR_ERR` heartbeats; the system degrades and re-probes periodically instead of
-  restarting in a loop.
-- **The drying model needs history that survives a power cut.** The drying-rate estimate is
-  built from days of readings. The hub is the only writer to one append-only CSV per sensor
-  (`climate.csv`, `soil.csv`; mechanism D). Each row ends in its own CRC-32 and is written with a
-  single `write()` + `fdatasync`, so a crash can only tear the last row. On restart the hub cuts
-  each file back to its last row with a valid CRC and continues its sequence number from that
-  row, so we lose at most the record being written. A bad row earlier in a file is kept and
-  skipped by readers, so the good rows after it are not lost. No rotation: climate every 30 s
-  (~215 KB/day) plus soil every 60 s (~85 KB/day) is ~300 KB/day, about 110 MB a year.
+- **Awake for days unattended.** An orchid dries over 4–10 days; a device that silently stops
+  recording puts the user back on calendar watering. Hence a supervisor that survives any
+  child dying (E), and history that survives a power cut (D).
+- **One failed sensor must not cost the other.** Each sensor has its own process, so a hung
+  I2C read or a crash in one sampler cannot stop the other; the analysis hedges its advice
+  ("no humidity data; forecast from soil moisture only").
+- **A crash and an unplug are different failures.** A crashed sampler is restarted. An
+  unplugged sensor leaves its process alive, heartbeating and sending `IO_ERR` records; it
+  re-probes every sample instead of restarting in a loop.
 - **The sensors cooperate in one decision.** Temperature and RH give vapor-pressure deficit
-  (VPD). The analysis fits soil drying rate against VPD and forecasts days until dry, which no
-  single threshold on any one sensor can do.
+  (VPD); the analysis fits soil drying rate against VPD to forecast days until dry. No single
+  threshold can do this: the same moisture reading means "water tomorrow" in a dry room and
+  "wait four days" in a humid one.
 
-### 1.3 IPC choice
+### 1.2 IPC choice
 
-Samplers talk to the hub over Unix domain sockets of type `SOCK_SEQPACKET`. Data rates are a
-few small records per minute, so shared memory's speed buys nothing. Sockets give us what we do
-need: a dead peer shows up immediately as EOF/`EPOLLHUP`, each record arrives as one message,
-and no lock can be left held by a process that died mid-write.
+At a few records per minute, shared memory's speed buys nothing. `SOCK_SEQPACKET` sockets give
+what we need: a dead peer shows up at once as EOF/`EPOLLHUP`, each record is one message, and
+no lock can be left held by a process that died mid-write. Each record carries a CRC-32, so
+the hub rejects anything mangled. Heartbeats go on a separate pipe to the supervisor, so a
+child is judged alive by the process that can restart it, and a hub outage does not look like
+every sampler hanging.
 
-### 1.4 Hardware gap and shared-bus risk
+## 2. Mechanism mapping
 
-- The soil probe is analog and the Pi has no analog inputs, so an ADC is required. We had planned
-  an MCP3008 on SPI to keep the probe off the I2C bus, but the ADC purchased is an **ADS1115
-  (I2C, 0x48)**, which soil_sampler now uses (single-shot AIN0, ±4.096 V, median of 16 reads).
-  The soil probe therefore shares I2C bus 1 with the SHT40; a bus lockup now
-  takes out all three sensors, not two.
+| Mechanism | Implemented by | Why the user needs it |
+|---|---|---|
+| **E: multi-process with supervision** | `src/supervisor/` (spawn, reap, backoff, heartbeat pipes, PDEATHSIG); one process per sensor; `hub` aggregates over Unix sockets | Nobody watches the device for days. A crash or hung read must cost only that sensor's data and be repaired without a person. A dead monitor that looks alive is worse than none. |
+| **D: crash-consistent storage** | `src/common/csvlog.c` (append-only, CRC-32 and `fdatasync` per row, torn-tail repair); `src/hub/hub_core.c` (sole writer, `hub_seq` continues across restarts) | The forecast is fitted over days of readings. A home Pi loses power; if a cut corrupted the history, the user would be back to guessing for a week. |
+
+## 3. Failure modes
+
+| Component | Failure | Detected by | Response | Log shows |
+|---|---|---|---|---|
+| Sampler | Crash / `kill -9` | SIGCHLD; hub sees EOF | Restart with backoff; other sampler unaffected | `child_exit signal=9`, `child_restart_scheduled`, `child_start`; hub `peer_lost`, `peer_connected` |
+| Any child | Hang | No heartbeat > 30 s **(planned)** | SIGKILL, restart **(planned)** | `child_exit signal=9` **(planned)** |
+| SHT40 / ADS1115 | Unplugged, NACK, timeout | I2C error → `IO_ERR` | Stays up, heartbeats, reopens device every sample; `IO_ERR` row stored; no restart | `i2c_read_failed` / `ads1115_timeout`, `sensor_degraded status=IO_ERR`, `sensor_recovered down_s=N` |
+| SHT40 | Corrupted reading | SHT40 CRC → `CRC_ERR` | Degraded; raw words stored | `sensor_degraded status=CRC_ERR` |
+| soil_sampler | Some of 16 conversions fail | `n_ok` < 16 → `PARTIAL` | Median of good conversions stored | `sensor_partial` |
+| Either sensor | Impossible value | Hub range check | Row stored as `OUT_OF_RANGE`; analysis ignores it | `out_of_range` |
+| I2C bus 1 | Lockup (SDA held low) | Both samplers degrade in one period | Both retry; interface reports likely bus fault **(planned)**; needs power cycle | Two `sensor_degraded` close together |
+| hub | Crash / `kill -9` | SIGCHLD; samplers' `send` fails | Restart; samplers reconnect next sample; readings during the outage dropped (a reading or two) | `hub_lost`, `hub_connected`; `csv_truncated` if torn |
+| hub | Malformed record | Record CRC / length | Dropped | `record_rejected why=…` |
+| Storage | Power cut mid-write | Last row fails CRC on start | Cut to last valid row; `hub_seq` continues | `csv_truncated bytes=N`, `storage_open last_seq=N` |
+| Storage | Write/sync error (card full) | `write`/`fdatasync` fails | Reopen on next record; that record lost; rate-limit lines **(planned)** | `csv_write_failed` / `csv_sync_failed` |
+| interface **(planned)** | Crash | SIGCHLD | Restart; hub does not depend on it | `child_exit`, `child_start` |
+| supervisor | Crash | PDEATHSIG kills children | systemd `Restart=always` **(planned)** | journal, new `supervisor_start` |
+
+## 4. Storage and data
+
+| File | Columns (each row ends in a CRC-32 over the rest) | Rate | Size |
+|---|---|---|---|
+| `climate.csv` | `recv_time_utc, hub_seq, src_seq, status, temp_c, rh_pct, raw_t, raw_rh, crc32` | 1 / 30 s | ~215 KB/day |
+| `soil.csv` | `recv_time_utc, hub_seq, src_seq, status, raw_median, volts, n_ok, crc32` | 1 / 60 s | ~85 KB/day |
+
+`status` is `OK`, `CRC_ERR`, `IO_ERR`, `PARTIAL` or `OUT_OF_RANGE`; failed readings are rows
+too, so an outage is visible in the data, not only the log.
+
+**Write discipline.** The hub is the only writer: one `write()` per row on an `O_APPEND` file,
+then `fdatasync`. At 3 rows a minute this is cheap, and a crash can lose at most the row being
+written; batching would put a whole batch at risk (§6, D2).
+
+**Power dies mid-write.** Only the last row can be torn. On start the hub reads each file
+backwards, cuts it to the last row whose CRC checks, syncs, and continues `hub_seq`. A bad row
+earlier in a file is kept and skipped by readers, so good rows after it survive.
+
+**Retention.** No rotation: ~110 MB a year fits a 16 GB card for many years. Logs go to
+stderr, which the systemd journal caps by size.
+
+## 5. Constraints and substitutions
+
+| Ideal | What we use | What it costs |
+|---|---|---|
+| ADC on SPI (MCP3008), off the I2C bus | ADS1115 on I2C bus 1 | One bus lockup takes out both sensors; process isolation cannot help. Detected (§3), not fixable in software; spare Pi 4 buses (`i2c3`–`i2c6`) could split them. |
+| Moisture sensor made for orchid media | Capacitive probe made for soil | Reads poorly in chunky bark; we calibrate dry and wet in the real mix (C1). |
+| Light as a model input | VEML7700 bought, unused | Model uses VPD and soil moisture only; light is an optional extension. |
+| Months of drying cycles | A few 4–10 day cycles before M5 | M1 rests on a handful of cycles. Replayed or synthesized data is labelled everywhere. |
+| Ground-truth moisture instrument | Kitchen scale, daily pot weight | Measures total water, not root zone; enough to say when the pot is dry. |
+
+## 6. Evaluation plan
+
+Targets are commitments now; the evaluation report shows where we hit or missed them.
+
+| # | What | Method | Target |
+|---|---|---|---|
+| E1 | Sampler crash recovery | `kill -9` each sampler 20× at random; time kill → `child_start` and → first new row | Restart ≤ 2 s; new row within one interval; other sensor loses 0 rows |
+| E2 | Hang detection | `kill -STOP` a sampler; time to SIGKILL | Killed 30–35 s after last heartbeat |
+| E3 | Unplug, no restart storm | Unplug each sensor 10 min, replug | Degraded and recovered within one period; 0 restarts; other sensor keeps 100% of rows |
+| E4 | Hub crash | `kill -9` hub 10×; count missing rows by timestamp | ≤ 1 row lost per sensor per crash |
+| D1 | Power-cut recovery | Pull power 20× during high-rate test appends; check every CRC | 0 corrupt rows accepted; ≤ 1 row lost per file; no `hub_seq` reuse |
+| D2 | fsync discipline (comparison) | Append latency with `fdatasync` per row vs. per 10 rows on the SD card; p50/p99 | Per-row p99 < 50 ms: under 0.1% of hub time at 3 rows/min, so batching buys nothing and risks 10 rows |
+| S1 | Sample → storage latency | `sample_time_ns` vs. sync time, idle and under `stress-ng --cpu 4` | p99 < 250 ms idle, < 500 ms loaded |
+| S2 | Resource footprint | Hourly RSS and CPU per process over the soak, plotted | RSS growth < 1% hour 1 → 48; each process < 1% CPU |
+| S3 | 48 h soak | Full system, one unplug, one `kill -9` | Both faults show detect → degrade → recover; clean end |
+| C1 | Probe calibration | Volts in real mix, bone dry vs. just watered, 5× each | Wet/dry gap ≥ 5× their spread |
+| M1 | Forecast accuracy | Daily weight; "dry" = lost 90% of the water added at last watering (vs. dry weight at setup) | Predicted dry day within ±1 day, every cycle |
+| M2 | Watering detection | Hand-logged waterings vs. detected | 100% detected; 0 false over the soak |
+
+## 7. Ownership map
+
+| Subsystem | Owner |
+|---|---|
+| Supervisor (`src/supervisor/`) | A B Lopez Alvarado |
+| Sensor drivers and samplers (`src/sensors/`, `*_sampler.c`, `sampler.c`, `i2c.c`) | Seth Glasser |
+| Hub and storage (`src/hub/`, `csvlog.c`, `record.c`) | Seth Glasser |
+| Statistics and analysis | Seth Glasser |
+| UI / LAN interface | A B Lopez Alvarado |
+
+Ownership means first authorship and answering at the defense, not exclusivity. Each partner
+reviews the other's diffs at every milestone.
+
+## 8. AI-use plan
+
+**We use Claude Code for** planning, explaining kernel and library behaviour, drafting code we
+review line by line, tests, adversarial review of diffs, and checking documents against the
+spec. Hardware bugs go to it with real evidence (dmesg, captures), never a verbal description.
+
+**We do not use it in the product.** The device calls no model or cloud service and embeds no
+pretrained model; the analysis (VPD, drying-rate fit, watering detection, forecast) is ours.
+
+**Checking the boundary:** the C code in `src/` opens only `AF_UNIX` sockets
+(`grep -rn AF_INET src/` returns nothing); the only network listener will be the LAN page under
+`ui/`, which makes no outbound connections; `CLAUDE.md` states the boundary as a hard
+constraint for every agent session.
+
+## 9. Changelog: what the M2 version got wrong
+
+M2 (commit `8775515`, 2026-10-26) had only the architecture; §2–§8 are new. Corrections:
+
+- **ADC.** Planned MCP3008 on SPI; bought ADS1115 on I2C, so both sensors share bus 1.
+- **Sensors.** M2 had a `light_sampler` for the VEML7700; dropped, as the model never needed light.
+- **Storage.** Daily segments plus `state.bin` (tmp + fsync + rename) at ~150 KB/day became one
+  CSV per sensor, CRC per row, no rotation, ~300 KB/day: text rows are larger than M2 assumed.
+- **Recovery.** M2 cut the log at the *first* bad CRC, losing good rows after it; now only a
+  torn tail is cut.
+- **Heartbeats.** M2 sent them to the hub every 10 s with a `SENSOR_ERR` status; they now go to
+  the supervisor on fd 3 every 5 s.
+- **Degraded state.** The hub was to mark channels `DEGRADED`; the sampler now does, since it
+  sees the I2C error.
+- **Record size.** ~32 B guessed; 40 B actual, with its own CRC-32.
