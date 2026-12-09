@@ -91,10 +91,12 @@ SOAK_SNAP_EVERY  ?= 180
 SOAK_HB_TIMEOUT  ?= 30
 SOAK_BUS         ?= /dev/i2c-1
 SOAK_LOG         ?= data/log.txt
+SOAK_SEED        ?= data
 
 soak: $(BINS)
 	@BUILD="$(BUILD)" SOAK_SECS="$(SOAK_SECS)" SOAK_FAULT_EVERY="$(SOAK_FAULT_EVERY)" \
 	    SOAK_SNAP_EVERY="$(SOAK_SNAP_EVERY)" SOAK_HB_TIMEOUT="$(SOAK_HB_TIMEOUT)" SOAK_BUS="$(SOAK_BUS)" SOAK_LOG="$(SOAK_LOG)" \
+	    SOAK_SEED="$(SOAK_SEED)" \
 	    sh -c "$$SOAK_SCRIPT"
 
 # 1-hour miniature: every fault runs at least once.
@@ -115,6 +117,17 @@ for b in bin/hub bin/climate_sampler bin/soil_sampler supervisor/supervisor; do
     cp "$BUILD/$b" "$dir/" || exit 2
 done
 mkdir "$dir/data" && ln -s "$SOAK_BUS" "$dir/bus" || exit 2
+# Seed the hub with copies of existing history (SOAK_SEED is only ever read), so
+# hub_seq continues and the analysis loads the last 7 days.
+seed_climate=0
+seed_soil=0
+for f in climate soil; do
+    [ -f "$SOAK_SEED/$f.csv" ] || continue
+    cp "$SOAK_SEED/$f.csv" "$dir/data/$f.csv" || exit 2
+    _r=$(($(wc -l < "$dir/data/$f.csv") - 1))
+    eval "seed_$f=$_r"
+    echo "soak: seeded $f.csv from $SOAK_SEED ($_r rows)"
+done
 sock=$dir/hub.sock
 res=$dir/soak-results
 : > "$res"
@@ -330,7 +343,10 @@ save_csv
         echo "  $e: $(since "$base" | grep -c "event=$e ")"
     done
     for f in climate soil; do
-        [ -f "$dir/data/$f.csv" ] && echo "  $f.csv rows: $(($(wc -l < "$dir/data/$f.csv") - 1))"
+        [ -f "$dir/data/$f.csv" ] || continue
+        _r=$(($(wc -l < "$dir/data/$f.csv") - 1))
+        eval "_s=\$seed_$f"
+        echo "  $f.csv rows: $_r ($_s seeded, $((_r - _s)) added by this run)"
     done
     awk -F, 'NR > 1 {
         n = $3
