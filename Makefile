@@ -80,18 +80,21 @@ picheck:
 # SOAK_FAULT_EVERY seconds, rotating through: kill -9 a sampler, kill -9 the hub, torn CSV
 # row, simulated sensor unplug, malformed IPC message. At the end the
 # supervisor is kill -9'd and no child may outlive it (PDEATHSIG). Everything is appended to
-# SOAK_LOG. Exit 1 on any FAIL. Binaries, socket and CSVs live in a /tmp dir, because
-# supervisor -c splits on spaces and the socket path must fit sun_path.
+# SOAK_LOG. Exit 1 on any FAIL. Every SOAK_SNAP_EVERY seconds each process's RSS, CPU %
+# (since the previous snapshot of the same pid) and open fds go to soak-STAMP-procs.csv.
+# Binaries, socket and CSVs live in a /tmp dir, because supervisor -c splits on spaces and
+# the socket path must fit sun_path; the CSVs are copied next to SOAK_LOG at the end.
 SOAK_HOURS       ?= 20
 SOAK_SECS        ?= $(shell expr $(SOAK_HOURS) \* 3600)
 SOAK_FAULT_EVERY ?= 10800
+SOAK_SNAP_EVERY  ?= 180
 SOAK_HB_TIMEOUT  ?= 30
 SOAK_BUS         ?= /dev/i2c-1
 SOAK_LOG         ?= data/log.txt
 
 soak: $(BINS)
 	@BUILD="$(BUILD)" SOAK_SECS="$(SOAK_SECS)" SOAK_FAULT_EVERY="$(SOAK_FAULT_EVERY)" \
-	    SOAK_HB_TIMEOUT="$(SOAK_HB_TIMEOUT)" SOAK_BUS="$(SOAK_BUS)" SOAK_LOG="$(SOAK_LOG)" \
+	    SOAK_SNAP_EVERY="$(SOAK_SNAP_EVERY)" SOAK_HB_TIMEOUT="$(SOAK_HB_TIMEOUT)" SOAK_BUS="$(SOAK_BUS)" SOAK_LOG="$(SOAK_LOG)" \
 	    sh -c "$$SOAK_SCRIPT"
 
 # 1-hour miniature: every fault runs at least once.
@@ -115,6 +118,9 @@ mkdir "$dir/data" && ln -s "$SOAK_BUS" "$dir/bus" || exit 2
 sock=$dir/hub.sock
 res=$dir/soak-results
 : > "$res"
+procs=$dir/procs.csv
+echo "time_utc,elapsed_s,name,pid,rss_kb,cpu_pct,fds" > "$procs"
+hz=$(getconf CLK_TCK 2>/dev/null || echo 100)
 sup=
 fails=0
 
@@ -208,19 +214,46 @@ f_badmsg() {
     expect "bad-message-rejected" "$_m" "hub event=record_rejected why=bad_len" 10
 }
 
+# snap_one NAME PID NOW: one procs.csv row. CPU % is utime+stime ticks used since this
+# pid's previous row; empty on a pid's first row (just started or restarted).
+snap_one() {
+    [ -n "$2" ] && [ -r "/proc/$2/stat" ] || return 0
+    _tk=$(sed 's/.*) //' "/proc/$2/stat" 2>/dev/null | awk '{print $12 + $13}')
+    [ -n "$_tk" ] || return 0
+    _rss=$(awk '/^VmRSS/ {print $2}' "/proc/$2/status" 2>/dev/null)
+    _fds=$(ls "/proc/$2/fd" 2>/dev/null | wc -l)
+    eval "_pp=\${pp_$1:-} _pt=\${pt_$1:-} _ps=\${ps_$1:-}"
+    _cpu=
+    if [ "$_pp" = "$2" ] && [ "$3" -gt "$_ps" ]; then
+        _cpu=$(awk -v d=$((_tk - _pt)) -v s=$(($3 - _ps)) -v hz="$hz" \
+            'BEGIN {printf "%.2f", d * 100 / hz / s}')
+    fi
+    eval "pp_$1=$2 pt_$1=$_tk ps_$1=$3"
+    echo "$(date -u +%Y-%m-%dT%H:%M:%SZ),$(($3 - start)),$1,$2,${_rss:-},$_cpu,$_fds" >> "$procs"
+}
+snapshot() {
+    _now=$(date +%s)
+    snap_one supervisor "$sup" "$_now"
+    for _n in hub climate_sampler soil_sampler; do
+        snap_one "$_n" "$(cpid "$_n")" "$_now"
+    done
+}
+
 # Copy the run's CSVs next to the log as soak-STAMP-NAME.csv. Never overwrites:
 # noclobber makes the create fail if the name exists, and then .1, .2, ... are tried.
 save_csv() {
     [ -n "$saved" ] && return
     saved=1
-    for f in climate soil; do
-        [ -f "$dir/data/$f.csv" ] || continue
+    for f in climate soil procs; do
+        src=$dir/data/$f.csv
+        [ "$f" = procs ] && src=$procs
+        [ -f "$src" ] || continue
         dst=$ldir/soak-$stamp-$f.csv
         n=1
-        until (set -C; cat "$dir/data/$f.csv" > "$dst") 2>/dev/null; do
+        until (set -C; cat "$src" > "$dst") 2>/dev/null; do
             if [ ! -e "$dst" ] || [ "$n" -gt 99 ]; then
-                echo "soak: could not save $f.csv; it is still in $dir/data"
-                note "event=csv_save_failed file=$f.csv dir=$dir/data"
+                echo "soak: could not save $f.csv; it is still at $src"
+                note "event=csv_save_failed file=$src"
                 continue 2
             fi
             dst=$ldir/soak-$stamp-$f.$n.csv
@@ -253,6 +286,8 @@ fi
 start=$(date +%s)
 end=$((start + SOAK_SECS))
 next_fault=$((start + SOAK_FAULT_EVERY))
+next_snap=$((start + SOAK_SNAP_EVERY))
+snapshot
 set -- f_kill_climate f_kill_soil f_kill_hub f_torn f_unplug f_badmsg
 while [ "$(date +%s)" -lt "$end" ]; do
     if ! kill -0 "$sup" 2>/dev/null; then
@@ -267,8 +302,13 @@ while [ "$(date +%s)" -lt "$end" ]; do
         "$f"
         next_fault=$((next_fault + SOAK_FAULT_EVERY))
     fi
+    if [ "$(date +%s)" -ge "$next_snap" ]; then
+        snapshot
+        next_snap=$((next_snap + SOAK_SNAP_EVERY))
+    fi
     sleep 5
 done
+[ -n "$sup" ] && snapshot
 
 # 6. Supervisor death: PDEATHSIG must take every child down with it.
 if [ -n "$sup" ]; then
@@ -292,6 +332,20 @@ save_csv
     for f in climate soil; do
         [ -f "$dir/data/$f.csv" ] && echo "  $f.csv rows: $(($(wc -l < "$dir/data/$f.csv") - 1))"
     done
+    awk -F, 'NR > 1 {
+        n = $3
+        if (!(n in first)) { first[n] = $5; order[++k] = n }
+        last[n] = $5
+        if ($5 + 0 > max[n] + 0) max[n] = $5
+        if ($6 != "") { sum[n] += $6; c[n]++; if ($6 + 0 > pk[n] + 0) pk[n] = $6 }
+        if (pid[n] != $4) { pids[n]++; pid[n] = $4 }
+    } END {
+        for (i = 1; i <= k; i++) {
+            n = order[i]
+            printf "  %s: rss_kb first=%s max=%s last=%s, cpu_pct avg=%.2f peak=%.2f, pids=%d\n",
+                n, first[n], max[n], last[n], c[n] ? sum[n] / c[n] : 0, pk[n], pids[n]
+        }
+    }' "$procs"
     echo "  checks: $(grep -c '^PASS' "$res") pass, $(grep -c '^FAIL' "$res") fail," \
          "$(grep -c '^SKIP' "$res") skip"
     sed 's/^/  /' "$res"
