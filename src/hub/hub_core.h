@@ -52,7 +52,9 @@ void hub_close(struct hub *h);
 int hub_handle_msg(struct hub *h, const void *buf, size_t len);
 
 // Write dir/status.json for the LAN page: res (computed at unix time
-// analysis_at), each sensor's newest stored record, and h->an.dropped.
+// analysis_at), each sensor's newest stored record, h->an.dropped, and the
+// soil calibration and watering threshold (so the page converts history the
+// same way the analysis does).
 // The JSON goes to status.json.tmp, which is then renamed over status.json, so
 // a reader sees the old file or the new one, never part of one. Nothing is
 // fsynced: the file is rebuilt every few seconds, is meant for tmpfs, and is

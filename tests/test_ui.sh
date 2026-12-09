@@ -117,12 +117,12 @@ sys.stdout.write(urllib.request.urlopen(sys.argv[1], timeout=3).read().decode())
         "http://127.0.0.1:$port$1" 2>/dev/null
 }
 
-# wait_get PATH PATTERN: retry get for up to 10 s until the body matches.
+# wait_get PATH PATTERN [TENTHS]: retry get (default 10 s) until the body matches.
 wait_get() {
     _n=0
     # Invariant: _n tenths of a second have been spent retrying.
     until get "$1" | grep -q -- "$2"; do
-        [ "$_n" -ge 100 ] && return 1
+        [ "$_n" -ge "${3:-100}" ] && return 1
         sleep 0.1
         _n=$((_n + 1))
     done
@@ -161,6 +161,41 @@ if start_sup "$log" -t 15 -c "$hub_cmd" -c "$(ui_args "$tmp/run" "$port")"; then
     check_fds "$old"
     wait_get /api/status '"hub_stale":false' || failed "no fresh hub snapshot at /api/status"
     get / | grep -q "<title>Orchid Sitter</title>" || failed "/ did not serve the page"
+
+    # Records sent into the hub's socket come back out of /api/history: the C
+    # hub writes the CSV rows (CRC and all), the Python UI reads them back.
+    "$py" - "$tmp/hub.sock" <<'EOF' || failed "could not send records to the hub"
+import socket, struct, sys, time, zlib
+def rec(sensor, status, seq, v0, v1, raw0, n_ok):
+    # struct record (src/common/record.h): 40 bytes, native order, CRC-32 last
+    body = struct.pack("=BBBBIqddHH", 1, sensor, status, n_ok, seq, time.time_ns(), v0, v1, raw0, 0)
+    return body + struct.pack("=I", zlib.crc32(body))
+s = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+s.connect(sys.argv[1])
+s.send(rec(1, 0, 1, 21.5, 60.0, 0x6666, 0))  # climate OK
+s.send(rec(2, 0, 1, 2.0, 0.0, 16000, 16))    # soil OK: 2.0 V = 50 % at the default calibration
+s.send(rec(2, 2, 2, 0.0, 0.0, 0, 0))         # soil IO_ERR: stored, never charted
+s.close()
+EOF
+    hist_ok() {
+        get "/api/history?hours=1" | "$py" -c 'import json, sys
+h = json.load(sys.stdin)
+got = [[v for v in h[k] if v is not None] for k in ("temp_c", "rh_pct", "soil_v", "moisture_pct")]
+sys.exit(0 if got == [[21.5], [60.0], [2.0], [50.0]] else 1)' 2>/dev/null
+    }
+    n=0
+    # Invariant: n tenths of a second spent waiting for the rows to show up.
+    until hist_ok; do
+        if [ "$n" -ge 50 ]; then
+            failed "history does not show exactly the two good readings: $(get "/api/history?hours=1")"
+            break
+        fi
+        sleep 0.1
+        n=$((n + 1))
+    done
+    # The degraded soil sensor reaches the page with the next 10 s snapshot.
+    wait_get /api/status '"soil":{"at":"[^"]*","hub_seq":2,"status":"IO_ERR","volts":null' 150 ||
+        failed "soil IO_ERR not in /api/status: $(get /api/status)"
 
     # --- 2: kill -9 of the UI: logged, restarted, page back, hub untouched --
     case=2_kill_ui

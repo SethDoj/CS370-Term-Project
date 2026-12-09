@@ -342,6 +342,13 @@ int hub_write_snapshot(const struct hub *h, const struct analysis_result *res,
     snapshot_sensor(&b, h, SENSOR_CLIMATE);
     jb_key(&b, "dropped");
     jb_printf(&b, "%u", h->an.dropped);
+    // The UI converts its history to moisture % with the hub's own calibration.
+    jb_key(&b, "config");
+    jb_printf(&b, "{");
+    jb_num(&b, "v_wet", h->an.v_wet, 3);
+    jb_num(&b, "v_dry", h->an.v_dry, 3);
+    jb_num(&b, "water_at_pct", WATER_AT_PCT, 1);
+    jb_printf(&b, "}");
     jb_printf(&b, "}\n");
     if (b.overflow) {
         *why = "too_big";

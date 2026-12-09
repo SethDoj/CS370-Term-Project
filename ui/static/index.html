@@ -31,7 +31,30 @@
       <div class="card tile"><p class="tile-label">Days until dry</p><p class="tile-value" id="v-days">–</p></div>
       <div class="card tile"><p class="tile-label">Temperature</p><p class="tile-value" id="v-temp">–</p></div>
       <div class="card tile"><p class="tile-label">Humidity</p><p class="tile-value" id="v-rh">–</p></div>
-      <div class="card tile"><p class="tile-label">VPD (24 h mean)</p><p class="tile-value" id="v-vpd">–</p></div>
+      <div class="card tile"><p class="tile-label" title="Vapour-pressure deficit, mean over the last 24 hours">VPD (24 h)</p><p class="tile-value" id="v-vpd">–</p></div>
+    </section>
+
+    <section id="history" class="card history" aria-labelledby="history-title">
+      <div class="history-head">
+        <h3 id="history-title">History</h3>
+        <div class="range" role="group" aria-label="Time range">
+          <button type="button" data-hours="24" aria-pressed="true">24 hours</button>
+          <button type="button" data-hours="168" aria-pressed="false">7 days</button>
+        </div>
+      </div>
+      <p id="readout" class="readout" aria-live="polite">Hover, tap or use the arrow keys on a chart to read values.</p>
+      <div class="chart-block"><h4>Soil moisture (%)</h4><div class="chart" id="c-moisture"></div></div>
+      <div class="chart-block"><h4>Temperature (°C)</h4><div class="chart" id="c-temp"></div></div>
+      <div class="chart-block"><h4>Humidity (%)</h4><div class="chart" id="c-rh"></div></div>
+      <details>
+        <summary>Show as table</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Time</th><th scope="col">Moisture %</th><th scope="col">Temp °C</th><th scope="col">Humidity %</th><th scope="col">VPD kPa</th></tr></thead>
+            <tbody id="h-table"></tbody>
+          </table>
+        </div>
+      </details>
     </section>
 
     <section class="card sensors" aria-label="Sensor health">

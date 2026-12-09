@@ -236,6 +236,8 @@ int main(void)
     CHECK(strstr(buf, "\"climate\":{\"at\":null,\"hub_seq\":4,\"status\":null,\"temp_c\":null,"
                       "\"rh_pct\":null}") != NULL);
     CHECK(strstr(buf, "nan") == NULL && strstr(buf, "inf") == NULL);
+    CHECK(strstr(buf, "\"config\":{\"v_wet\":1.400,\"v_dry\":2.600,\"water_at_pct\":20.0}}\n") !=
+          NULL);
     CHECK(access(sttmp, F_OK) != 0 && errno == ENOENT); // no tmp file left behind
 
     // Stored records show up, and a second write replaces the file in place.
