@@ -8,14 +8,15 @@ share nothing but that file, so the hub never waits on the UI.
 Supervised child (CLAUDE.md "Child contract"):
   - fd 3, if it is a pipe, gets one b"h" per HEARTBEAT_S from the main loop.
   - Exit 0 on SIGTERM/SIGINT; 1 on a configuration error; 2 on anything else.
-  - PR_SET_PDEATHSIG(SIGTERM), so the UI dies with the supervisor.
+  - Dies with the supervisor: the supervisor sets PR_SET_PDEATHSIG(SIGTERM)
+    before exec (src/supervisor/child.c) and it survives exec. It is not
+    repeated here: ctypes would pull in libffi, which holds an extra fd open.
 
 Python standard library only. No outbound connections, and nothing in the
 page is fetched from outside the LAN.
 """
 
 import argparse
-import ctypes
 import errno
 import http.server
 import json
@@ -35,7 +36,6 @@ STALE_S = 60  # the hub rewrites status.json every 10 s; older than this = hub n
 STATUS_FILE = "status.json"
 STATUS_READ_MAX = 64 * 1024  # the hub's snapshot is at most 4 KiB
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-PR_SET_PDEATHSIG = 1
 
 CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -98,21 +98,10 @@ class Heartbeat:
             self.last = now
 
 
-def set_pdeathsig():
-    """Die with the supervisor. Returns 0, or -1 (logged)."""
-    try:
-        libc = ctypes.CDLL(None, use_errno=True)
-        if libc.prctl(PR_SET_PDEATHSIG, int(signal.SIGTERM), 0, 0, 0) != 0:
-            err = ctypes.get_errno()
-            log("ERROR", f"event=pdeathsig_failed err={os.strerror(err)}")
-            return -1
-    except (OSError, AttributeError) as e:
-        log("ERROR", f"event=pdeathsig_failed err={e}")
-        return -1
-    # The parent may have died before prctl took effect.
+def check_parent():
+    """Warn if started orphaned (the supervisor died before we got going)."""
     if os.getppid() == 1:
         log("WARN", "event=orphaned_at_start")
-    return 0
 
 
 def _no_nan(name):
@@ -251,8 +240,7 @@ def main(argv=None):
         return EXIT_CONFIG
 
     heartbeat = Heartbeat()
-    if set_pdeathsig() != 0:
-        return EXIT_RESTART
+    check_parent()
 
     for name, d in (("data_dir", args.data_dir), ("status_dir", args.status_dir)):
         if not os.path.isdir(d):

@@ -22,7 +22,7 @@ BINS         := $(BUILD)/bin/hub $(BUILD)/bin/climate_sampler $(BUILD)/bin/soil_
                 $(BUILD)/supervisor/supervisor $(BUILD)/stub/fake_child
 UNIT_TESTS   := $(addprefix $(BUILD)/tests/,test_log test_crc test_record test_csvlog \
                 test_sht40 test_ads1115 test_hub test_backoff test_analysis)
-SCRIPT_TESTS := tests/test_fake_child.sh tests/test_supervisor.sh
+SCRIPT_TESTS := tests/test_fake_child.sh tests/test_supervisor.sh tests/test_ui.sh
 SUP_RUNNER   ?=
 PYTHON       ?= python3
 
