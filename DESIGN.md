@@ -56,7 +56,7 @@ and sockets), so every wake-up has a single cause we can name.
   child dying (E), and history that survives a power cut (D).
 - **One failed sensor must not cost the other.** Each sensor has its own process, so a hung
   I2C read or a crash in one sampler cannot stop the other; the analysis hedges its advice
-  ("no humidity data; forecast from soil moisture only").
+("no humidity data; forecast from soil moisture only").
 - **A crash and an unplug are different failures.** A crashed sampler is restarted. An
   unplugged sensor leaves its process alive, heartbeating and sending `IO_ERR` records; it
   re-probes every sample instead of restarting in a loop.

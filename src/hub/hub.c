@@ -7,7 +7,10 @@
 #include "hub_core.h"
 
 #include <errno.h>
+#include <limits.h>
+#include <math.h>
 #include <signal.h>
+#include <stdlib.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -17,13 +20,16 @@
 #include <sys/stat.h>
 #include <sys/timerfd.h>
 #include <sys/un.h>
+#include <time.h>
 #include <unistd.h>
 
 #define MAX_PEERS 8
 #define HEARTBEAT_S 5
+#define ANALYSIS_S 300
+#define SNAPSHOT_BEATS 2 // status snapshot every 2nd heartbeat tick: every 10 s
 
 struct hub_loop {
-    int ep, listen_fd, sig_fd, beat_fd;
+    int ep, listen_fd, sig_fd, beat_fd, an_fd;
     int peers[MAX_PEERS]; // -1 = free slot
 };
 
@@ -135,17 +141,78 @@ static void serve_peer(struct hub_loop *L, struct hub *h, int fd, uint32_t event
         drop_peer(L, fd, "hup");
 }
 
+// Run the analysis on everything stored so far, log the result as one line,
+// and keep it (and when it ran) in *res and *at for the status snapshot.
+static void run_analysis(struct hub *h, struct analysis_result *res, int64_t *at)
+{
+    int64_t now = (int64_t)time(NULL);
+
+    analysis_run(&h->an, now, res);
+    *at = now;
+    log_msg(LVL_INFO,
+            "event=analysis state=%s moisture_pct=%.1f vpd_kpa=%.2f k=%.3f days=%.1f "
+            "watered_h_ago=%lld soil_stale=%u climate_stale=%u soil_only=%u dropped=%u "
+            "reason=\"%s\"",
+            analysis_state_name(res->state), res->moisture_pct, res->vpd_kpa, res->k,
+            res->days_until_dry,
+            res->last_watered ? (long long)((now - res->last_watered) / 3600) : -1LL,
+            res->soil_stale, res->climate_stale, res->soil_only, h->an.dropped, res->reason);
+}
+
+// Refresh the LAN page's status file, if -S was given. The file can always be
+// rebuilt, so a failure is never fatal. It is logged when it starts and when
+// it clears, not on every 10 s retry.
+static void write_snapshot(const struct hub *h, const struct analysis_result *res, int64_t at,
+                           const char *dir, unsigned *fails)
+{
+    const char *why;
+
+    if (dir == NULL)
+        return;
+    if (hub_write_snapshot(h, res, at, dir, &why) != 0) {
+        if (*fails == 0)
+            log_msg(LVL_WARN, "event=snapshot_failed dir=%s step=%s err=%s", dir, why,
+                    strerror(errno));
+        if (*fails < UINT_MAX)
+            (*fails)++;
+        return;
+    }
+    if (*fails != 0) {
+        log_msg(LVL_INFO, "event=snapshot_recovered failed_n=%u", *fails);
+        *fails = 0;
+    }
+}
+
+// strtod that accepts only a whole, finite number.
+static int parse_volts(const char *s, double *out)
+{
+    char *end;
+
+    errno = 0;
+    *out = strtod(s, &end);
+    return (errno != 0 || end == s || *end != '\0' || !isfinite(*out)) ? -1 : 0;
+}
+
 static void usage(void)
 {
-    fprintf(stderr, "usage: hub [-s %s] [-d data_dir]\n", HUB_SOCK_DEFAULT);
+    fprintf(stderr,
+            "usage: hub [-s %s] [-d data_dir] [-S status_dir] [-W wet_volts] [-D dry_volts]\n"
+            "  -S  write status_dir/%s every 10 s for the LAN page (use a tmpfs, e.g. "
+            "/run/orchid)\n",
+            HUB_SOCK_DEFAULT, HUB_STATUS_FILE);
 }
 
 int main(int argc, char **argv)
 {
     const char *sock_path = HUB_SOCK_DEFAULT;
     const char *dir = ".";
+    const char *status_dir = NULL; // -S; NULL = no status snapshot
     struct hub h = { .fd = { -1, -1, -1 } };
-    struct hub_loop L = { .ep = -1, .listen_fd = -1, .sig_fd = -1, .beat_fd = -1 };
+    struct analysis_result res = { 0 };
+    int64_t res_at = 0;
+    unsigned beats = 0, snap_fails = 0;
+    struct hub_loop L = { .ep = -1, .listen_fd = -1, .sig_fd = -1, .beat_fd = -1, .an_fd = -1 };
+    double v_wet = SOIL_WET_V_DEFAULT, v_dry = SOIL_DRY_V_DEFAULT;
     int ret = EXIT_RESTART;
     int opt;
     sigset_t mask;
@@ -154,13 +221,24 @@ int main(int argc, char **argv)
         L.peers[i] = -1;
 
     log_init(2, "hub");
-    while ((opt = getopt(argc, argv, "s:d:")) != -1) {
+    while ((opt = getopt(argc, argv, "s:d:S:W:D:")) != -1) {
         switch (opt) {
         case 's':
             sock_path = optarg;
             break;
+        case 'S':
+            status_dir = optarg;
+            break;
         case 'd':
             dir = optarg;
+            break;
+        case 'W':
+            if (parse_volts(optarg, &v_wet) != 0)
+                goto bad_arg;
+            break;
+        case 'D':
+            if (parse_volts(optarg, &v_dry) != 0)
+                goto bad_arg;
             break;
         default:
             goto bad_arg;
@@ -176,6 +254,10 @@ int main(int argc, char **argv)
     ret = EXIT_CONFIG;
     if (hub_open(&h, dir) != 0)
         goto out;
+    if (analysis_set_cal(&h.an, v_wet, v_dry) != 0) {
+        log_msg(LVL_ERROR, "event=config_error why=bad_soil_cal wet_v=%g dry_v=%g", v_wet, v_dry);
+        goto out;
+    }
     L.listen_fd = listen_on(sock_path);
     if (L.listen_fd < 0)
         goto out;
@@ -199,17 +281,27 @@ int main(int argc, char **argv)
         log_msg(LVL_ERROR, "event=timerfd_failed err=%s", strerror(errno));
         goto out;
     }
+    L.an_fd = timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC | TFD_NONBLOCK);
+    struct itimerspec ais = { .it_interval = { ANALYSIS_S, 0 }, .it_value = { ANALYSIS_S, 0 } };
+    if (L.an_fd < 0 || timerfd_settime(L.an_fd, 0, &ais, NULL) != 0) {
+        log_msg(LVL_ERROR, "event=timerfd_failed err=%s", strerror(errno));
+        goto out;
+    }
     L.ep = epoll_create1(EPOLL_CLOEXEC);
     if (L.ep < 0) {
         log_msg(LVL_ERROR, "event=epoll_create_failed err=%s", strerror(errno));
         goto out;
     }
     if (add_fd(L.ep, L.listen_fd) != 0 || add_fd(L.ep, L.sig_fd) != 0 ||
-        add_fd(L.ep, L.beat_fd) != 0)
+        add_fd(L.ep, L.beat_fd) != 0 || add_fd(L.ep, L.an_fd) != 0)
         goto out;
 
     child_heartbeat();
-    log_msg(LVL_INFO, "event=start sock=%s dir=%s", sock_path, dir);
+    log_msg(LVL_INFO, "event=start sock=%s dir=%s status_dir=%s soil_wet_v=%.3f soil_dry_v=%.3f",
+            sock_path, dir, status_dir ? status_dir : "-", v_wet, v_dry);
+    // A restart reports a forecast right away, from stored history.
+    run_analysis(&h, &res, &res_at);
+    write_snapshot(&h, &res, res_at, status_dir, &snap_fails);
 
     for (;;) {
         struct epoll_event evs[MAX_PEERS + 3];
@@ -235,6 +327,14 @@ int main(int argc, char **argv)
                 if (read(L.beat_fd, &ticks, sizeof ticks) < 0 && errno != EAGAIN)
                     log_msg(LVL_WARN, "event=timer_read_failed err=%s", strerror(errno));
                 child_heartbeat();
+                if (++beats % SNAPSHOT_BEATS == 0)
+                    write_snapshot(&h, &res, res_at, status_dir, &snap_fails);
+            } else if (fd == L.an_fd) {
+                uint64_t ticks;
+                if (read(L.an_fd, &ticks, sizeof ticks) < 0 && errno != EAGAIN)
+                    log_msg(LVL_WARN, "event=timer_read_failed err=%s", strerror(errno));
+                run_analysis(&h, &res, &res_at);
+                write_snapshot(&h, &res, res_at, status_dir, &snap_fails);
             } else if (fd == L.listen_fd) {
                 accept_peer(&L);
             } else {
@@ -251,6 +351,8 @@ out:
         close(L.ep);
     if (L.beat_fd >= 0)
         close(L.beat_fd);
+    if (L.an_fd >= 0)
+        close(L.an_fd);
     if (L.sig_fd >= 0)
         close(L.sig_fd);
     if (L.listen_fd >= 0) {

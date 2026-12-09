@@ -5,6 +5,7 @@
 #include "../src/common/record.h"
 #include "../src/hub/hub_core.h"
 
+#include <errno.h>
 #include <fcntl.h>
 #include <math.h>
 #include <stdio.h>
@@ -210,9 +211,70 @@ int main(void)
     close(sp[0]);
     close(sp[1]);
 
+    // Status snapshot for the LAN page.
+    char stpath[sizeof dir + 32], sttmp[sizeof dir + 32], want[256];
+    snprintf(stpath, sizeof stpath, "%s/%s", dir, HUB_STATUS_FILE);
+    snprintf(sttmp, sizeof sttmp, "%s/%s.tmp", dir, HUB_STATUS_FILE);
+    struct analysis_result res = { .state = AN_LEARNING, .moisture_pct = 42.0, .vpd_kpa = NAN,
+                                   .k = NAN, .days_until_dry = INFINITY };
+    strcpy(res.reason, "say \"hi\"\\\n\x01");
+    const char *why = "unset";
+    CHECK(hub_open(&h, dir) == 0);
+
+    // Nothing stored since open: sensors are null, hub_seq still comes from the files.
+    // NaN and infinity become null, and the reason is escaped.
+    CHECK(hub_write_snapshot(&h, &res, 0, dir, &why) == 0 && why == NULL);
+    slurp(stpath, buf, sizeof buf);
+    CHECK(strncmp(buf, "{\"generated_at\":\"", 17) == 0);
+    CHECK(buf[0] != '\0' && strcmp(buf + strlen(buf) - 2, "}\n") == 0);
+    CHECK(strstr(buf, "\"analysis\":{\"at\":null,\"state\":\"LEARNING\",\"moisture_pct\":42.0,"
+                      "\"vpd_kpa\":null,\"k\":null,\"days_until_dry\":null,\"last_watered\":null,"
+                      "\"soil_stale\":false,\"climate_stale\":false,\"soil_only\":false,"
+                      "\"reason\":\"say \\\"hi\\\"\\\\\\n\\u0001\"}") != NULL);
+    CHECK(strstr(buf, "\"soil\":{\"at\":null,\"hub_seq\":7,\"status\":null,\"volts\":null,"
+                      "\"moisture_pct\":null}") != NULL);
+    CHECK(strstr(buf, "\"climate\":{\"at\":null,\"hub_seq\":4,\"status\":null,\"temp_c\":null,"
+                      "\"rh_pct\":null}") != NULL);
+    CHECK(strstr(buf, "nan") == NULL && strstr(buf, "inf") == NULL);
+    CHECK(access(sttmp, F_OK) != 0 && errno == ENOENT); // no tmp file left behind
+
+    // Stored records show up, and a second write replaces the file in place.
+    r = climate(8, REC_OK, 21.5, 60.25);
+    CHECK(hub_handle_msg(&h, &r, sizeof r) == HUB_WRITTEN);
+    r = soil(9, REC_OK, 16000, 2.0, 16);
+    CHECK(hub_handle_msg(&h, &r, sizeof r) == HUB_WRITTEN);
+    res = (struct analysis_result){ .state = AN_WATER_NOW, .moisture_pct = 18.0, .vpd_kpa = 1.234,
+                                    .k = 0.5, .days_until_dry = 0.0, .last_watered = 3600 };
+    CHECK(hub_write_snapshot(&h, &res, 7200, dir, &why) == 0);
+    slurp(stpath, buf, sizeof buf);
+    CHECK(strstr(buf, "\"at\":\"1970-01-01T02:00:00.000Z\",\"state\":\"WATER_NOW\","
+                      "\"moisture_pct\":18.0,\"vpd_kpa\":1.23,\"k\":0.500,\"days_until_dry\":0.0,"
+                      "\"last_watered\":\"1970-01-01T01:00:00.000Z\"") != NULL);
+    CHECK(strstr(buf, "LEARNING") == NULL); // old contents fully replaced
+    snprintf(want, sizeof want, "\"hub_seq\":8,\"status\":\"OK\",\"volts\":2.0000,\"moisture_pct\":%.1f}",
+             analysis_moisture(&h.an, 2.0));
+    CHECK(strstr(buf, want) != NULL);
+    CHECK(strstr(buf, "\"hub_seq\":5,\"status\":\"OK\",\"temp_c\":21.50,\"rh_pct\":60.25}") != NULL);
+    CHECK(strstr(buf, "\"soil\":{\"at\":\"") != NULL && strstr(buf, "\"climate\":{\"at\":\"") != NULL);
+
+    // A degraded sensor reports its status with null values.
+    r = soil(10, REC_IO_ERR, 0, 0, 0);
+    CHECK(hub_handle_msg(&h, &r, sizeof r) == HUB_WRITTEN);
+    CHECK(hub_write_snapshot(&h, &res, 7200, dir, &why) == 0);
+    slurp(stpath, buf, sizeof buf);
+    CHECK(strstr(buf, "\"hub_seq\":9,\"status\":\"IO_ERR\",\"volts\":null,\"moisture_pct\":null}") !=
+          NULL);
+    hub_close(&h);
+
+    // A missing status directory fails with the step named, and leaves nothing behind.
+    errno = 0;
+    CHECK(hub_write_snapshot(&h, &res, 0, "/nonexistent-orchid-dir", &why) == -1);
+    CHECK(why != NULL && strcmp(why, "open") == 0 && errno == ENOENT);
+
     // A missing data directory fails cleanly with nothing left open.
     CHECK(hub_open(&h, "/nonexistent-orchid-dir") == -1);
 
+    unlink(stpath);
     unlink(cpath);
     unlink(spath);
     rmdir(dir);
