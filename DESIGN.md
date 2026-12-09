@@ -24,11 +24,13 @@ This is the design as it ended; §9 lists what the M2 version got wrong. Items m
    |     |       climate.csv, soil.csv: append-only, CRC-32 and     |
    |     |       fdatasync per row, ~300 KB/day on ext4/SD          |
    |     |-- every 5 min --> analysis engine (planned)              |
-   |             watering detection, drying rate vs. VPD, forecast  |
+   |     |       watering detection, drying rate vs. VPD, forecast  |
+   |     |-- every 10 s --> status.json on tmpfs (/run/orchid):     |
+   |             tmp + rename, no fsync; not part of D (§4)         |
    +----------------------------------------------------------------+
-                              |  status snapshot, 1 / 10 s, read-only (planned)
-                              v
-                    interface: LAN status page (planned)
+            |  status.json, 1 / 10 s          |  climate.csv, soil.csv
+            v  (read-only)                    v  (read-only tail)
+   interface: ui/orchid_ui.py (Python stdlib), LAN status page, HTTP :8080, GET only
 
  supervisor (mechanism E): fork/exec of every process above, heartbeat pipe on fd 3
    <-- heartbeat: 1 byte / 5 s from every child (contract: <= 10 s)
@@ -44,7 +46,7 @@ This is the design as it ended; §9 lists what the M2 version got wrong. Items m
 | climate_sampler | Reads the SHT40 every 30 s | Built |
 | soil_sampler | Reads the soil probe through the ADS1115 every 60 s | Built |
 | hub | Aggregates records, sole writer to storage, runs analysis | Built (analysis planned) |
-| interface | Serves status and recommendation on the LAN | Planned |
+| interface | Serves status, recommendation and 24 h / 7 day history on the LAN (§1.3) | Built |
 
 Every process is one thread running one event loop (`poll`/`epoll` over a signalfd, timerfds
 and sockets), so every wake-up has a single cause we can name.
@@ -74,6 +76,34 @@ the hub rejects anything mangled. Heartbeats go on a separate pipe to the superv
 child is judged alive by the process that can restart it, and a hub outage does not look like
 every sampler hanging.
 
+### 1.3 LAN interface
+
+`ui/orchid_ui.py` is a supervised child like the others, written in Python with only the standard
+library (`CLAUDE.md` allows Python under `ui/`; no graded mechanism lives there). It shares
+nothing with the hub but files, so a UI crash or a slow phone can never stall the hub.
+
+- **Inputs.** The hub writes `status.json` (`-S` dir) every 10 s and after each analysis: the
+  analysis result, each sensor's newest stored record, and the soil calibration and watering
+  threshold. History is read straight from the CSVs, with the same row rules as
+  `analysis_load.c` (CRC valid, `OK`/`PARTIAL`, torn tail skipped), so the page and the
+  forecast see the same data.
+- **Endpoints.** `GET /` (page), `GET /api/status` (`status.json` plus its age; missing,
+  malformed or older than 60 s → `hub_stale`), `GET /api/history?hours=1..168` (10-minute
+  means up to 48 h, hourly beyond). Other methods get 501. Static paths cannot leave `ui/static/`.
+- **Page.** Advice and reason, current readings, per-sensor health (OK / partial / degraded /
+  stale, with sensor age including the snapshot's own age), a "likely I2C bus fault" banner
+  when both sensors are degraded at once, a "hub not reporting" banner, and moisture,
+  temperature and humidity charts (one axis each) with a table view. Nothing is fetched from
+  off the device.
+- **Child contract.** Heartbeat on fd 3 every 5 s from the main loop (a wedged loop stops
+  beating). Exit 0 on SIGTERM, 1 on bad configuration, 2 if the port is in use (often transient,
+  so retried with backoff) or on any unexpected error. PDEATHSIG comes from the supervisor,
+  which sets it before `execv`; the UI does not repeat it, because `ctypes` would load libffi,
+  which keeps an extra fd open.
+- **Command line.** The supervisor accepts at most 7 argv entries per child (`CHILD_ARGV_MAX`),
+  so the UI runs through its `#!` line with `-b`/`-p` at their defaults:
+  `-c "ui=/opt/orchid/ui/orchid_ui.py -d /var/lib/orchid -s /run/orchid"`.
+
 ## 2. Mechanism mapping
 
 | Mechanism | Implemented by | Why the user needs it |
@@ -91,12 +121,15 @@ every sampler hanging.
 | SHT40 | Corrupted reading | SHT40 CRC → `CRC_ERR` | Degraded; raw words stored | `sensor_degraded status=CRC_ERR` |
 | soil_sampler | Some of 16 conversions fail | `n_ok` < 16 → `PARTIAL` | Median of good conversions stored | `sensor_partial` |
 | Either sensor | Impossible value | Hub range check | Row stored as `OUT_OF_RANGE`; analysis ignores it | `out_of_range` |
-| I2C bus 1 | Lockup (SDA held low) | Both samplers degrade in one period | Both retry; interface reports likely bus fault **(planned)**; needs power cycle | Two `sensor_degraded` close together |
+| I2C bus 1 | Lockup (SDA held low) | Both samplers degrade in one period | Both retry; LAN page shows a "likely I2C bus fault" banner while both are degraded; needs power cycle | Two `sensor_degraded` close together |
 | hub | Crash / `kill -9` | SIGCHLD; samplers' `send` fails | Restart; samplers reconnect next sample; readings during the outage dropped (a reading or two) | `hub_lost`, `hub_connected`; `csv_truncated` if torn |
 | hub | Malformed record | Record CRC / length | Dropped | `record_rejected why=…` |
 | Storage | Power cut mid-write | Last row fails CRC on start | Cut to last valid row; `hub_seq` continues | `csv_truncated bytes=N`, `storage_open last_seq=N` |
 | Storage | Write/sync error (card full) | `write`/`fdatasync` fails | Reopen on next record; that record lost; rate-limit lines **(planned)** | `csv_write_failed` / `csv_sync_failed` |
-| interface **(planned)** | Crash | SIGCHLD | Restart; hub does not depend on it | `child_exit`, `child_start` |
+| interface | Crash / `kill -9` | SIGCHLD | Restart with backoff; hub does not depend on it (`tests/test_ui.sh`) | `child_exit signal=9`, `child_start`, ui `event=start` |
+| interface | Port in use / bad config | `bind` fails / argument check | Port in use: exit 2, retried with backoff. Bad dir or address: exit 1, not restarted | ui `listen_failed` / `config_error why=…` |
+| interface | Hub down or not writing | `status.json` missing, malformed or > 60 s old | Page shows "hub not reporting", dims last values; sensors go stale | (page only) |
+| hub | Can't write `status.json` (e.g. `/run/orchid` missing) | `open`/`write`/`rename` fails | Logged once, retried every 10 s, never fatal; data storage unaffected | `snapshot_failed step=… err=…`, `snapshot_recovered failed_n=N` |
 | supervisor | Crash | PDEATHSIG kills children | systemd `Restart=always` **(planned)** | journal, new `supervisor_start` |
 
 ## 4. Storage and data
@@ -116,6 +149,14 @@ written; batching would put a whole batch at risk (§6, D2).
 **Power dies mid-write.** Only the last row can be torn. On start the hub reads each file
 backwards, cuts it to the last row whose CRC checks, syncs, and continues `hub_seq`. A bad row
 earlier in a file is kept and skipped by readers, so good rows after it survive.
+
+**Status snapshot (not part of D).** `status.json` is derived state, rebuilt from memory every
+10 s, so it gets neither `fsync` nor directory sync: write to `status.json.tmp`, then `rename`.
+The rename alone means a reader sees the old file or the new one, never part of one. It lives
+on tmpfs (`/run/orchid`) so it never reaches the SD card. A snapshot every 10 s would be 8,640
+forced syncs a day, about twice the CSVs' 4,320, and the hub is single-threaded: a sync
+stalled behind the card would delay records waiting on the socket and add to S1. After a
+power cut the file is simply missing until the hub's first write.
 
 **Retention.** No rotation: ~110 MB a year fits a 16 GB card for many years. Logs go to
 stderr, which the systemd journal caps by size.
@@ -172,9 +213,10 @@ spec. Hardware bugs go to it with real evidence (dmesg, captures), never a verba
 pretrained model; the analysis (VPD, drying-rate fit, watering detection, forecast) is ours.
 
 **Checking the boundary:** the C code in `src/` opens only `AF_UNIX` sockets
-(`grep -rn AF_INET src/` returns nothing); the only network listener will be the LAN page under
-`ui/`, which makes no outbound connections; `CLAUDE.md` states the boundary as a hard
-constraint for every agent session.
+(`grep -rn AF_INET src/` returns nothing); the only network listener is the LAN page
+`ui/orchid_ui.py`, which serves GET requests and makes no outbound connections, and whose page
+loads nothing from off the device (checked by `ui/test_orchid_ui.py`); `CLAUDE.md` states the
+boundary as a hard constraint for every agent session.
 
 ## 9. Changelog: what the M2 version got wrong
 
