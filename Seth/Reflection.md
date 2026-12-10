@@ -1,0 +1,6 @@
+# Reflection
+## Where Claude Proved Useful
+Claude was very good at writing code, the entire time I was using it Claude wrote good code that I was positive worked, usually with little to no modification. It was also very helpful for debugging. Whenever I had a hardware question, a command question, or a tool question, it had the answer ready for my specific situation, which I really enjoy. That specificity would have been impossible to obtain from regular web searches. It also summarized things I was confused about in an easy to understand way.
+
+## Where Claude Was unhelpful
+One major issue I often run into while using Claude is that it spends a lot of time overthinking lots of tasks. Sometimes this is helpful, because it will point out some edge case that I had not considered. Other times it wanted to overengineer every minute detail. This is a problem for small things that are not mission critical, which it spends too much time on and overcomplicates to the point where I have to bring it back under constraint. In addition, it sometimes has a habit of trying to change files in manual mode through bash, even though it can get manual approval via the normal avenues. I have caught it several times doing this and it annoys me to no end.

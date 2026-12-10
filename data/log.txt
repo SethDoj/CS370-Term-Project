@@ -1,0 +1,532 @@
+nohup: ignoring input
+2026-12-09T00:05:59.490Z INFO supervisor event=supervisor_start pid=1762 children=3 hb_timeout_s=30
+2026-12-09T00:05:59.491Z INFO supervisor event=child_start name=hub pid=1763 attempt=1
+2026-12-09T00:05:59.492Z INFO supervisor event=child_start name=climate pid=1764 attempt=1
+2026-12-09T00:05:59.493Z INFO supervisor event=child_start name=soil pid=1765 attempt=1
+2026-12-09T00:05:59.506Z INFO climate_sampler event=config bus=/dev/i2c-1 addr=0x44
+2026-12-09T00:05:59.506Z INFO climate_sampler event=start interval_s=30 sock=orchid-hub.sock
+2026-12-09T00:05:59.510Z INFO soil_sampler event=config bus=/dev/i2c-1 addr=0x48 ch=0 reads=16
+2026-12-09T00:05:59.510Z INFO soil_sampler event=start interval_s=60 sock=orchid-hub.sock
+2026-12-09T00:05:59.511Z INFO hub event=storage_open file=climate.csv last_seq=0
+2026-12-09T00:05:59.513Z INFO hub event=storage_open file=soil.csv last_seq=2848
+2026-12-09T00:05:59.521Z WARN climate_sampler event=hub_lost why=connect err=No such file or directory
+2026-12-09T00:05:59.541Z INFO hub event=analysis_loaded soil_rows=2848 climate_rows=0
+2026-12-09T00:05:59.541Z INFO hub event=start sock=orchid-hub.sock dir=/home/sgorchid/orchidmonitor/CS370-Term-Project/data soil_wet_v=1.400 soil_dry_v=2.600
+2026-12-09T00:05:59.541Z INFO hub event=analysis state=OK moisture_pct=70.9 vpd_kpa=nan k=nan days=5.8 watered_h_ago=42 soil_stale=0 climate_stale=1 soil_only=1 dropped=0 reason="dry in 5.8 days; soil at 71% (soil trend only: no climate data)"
+2026-12-09T00:05:59.668Z INFO soil_sampler event=hub_connected sock=orchid-hub.sock
+2026-12-09T00:05:59.668Z INFO hub event=peer_connected fd=11
+2026-12-09T00:06:29.518Z INFO climate_sampler event=hub_connected sock=orchid-hub.sock
+2026-12-09T00:06:29.518Z INFO hub event=peer_connected fd=12
+2026-12-09T00:10:59.541Z INFO hub event=analysis state=OK moisture_pct=56.9 vpd_kpa=1.61 k=nan days=3.8 watered_h_ago=42 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T00:15:59.541Z INFO hub event=analysis state=OK moisture_pct=56.9 vpd_kpa=1.43 k=nan days=3.8 watered_h_ago=42 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T00:20:59.541Z INFO hub event=analysis state=OK moisture_pct=57.0 vpd_kpa=1.31 k=nan days=3.8 watered_h_ago=42 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T00:25:59.541Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.25 k=nan days=3.8 watered_h_ago=42 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T00:30:59.541Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.22 k=nan days=3.8 watered_h_ago=42 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T00:35:59.541Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.20 k=nan days=3.8 watered_h_ago=42 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T00:40:59.541Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.18 k=nan days=3.8 watered_h_ago=42 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T00:45:59.541Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.17 k=nan days=3.8 watered_h_ago=42 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T00:50:59.541Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.16 k=nan days=3.8 watered_h_ago=42 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T00:55:59.541Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.15 k=nan days=3.8 watered_h_ago=42 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T01:00:59.541Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.13 k=nan days=3.8 watered_h_ago=43 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T01:05:59.541Z INFO hub event=analysis state=OK moisture_pct=57.4 vpd_kpa=1.13 k=nan days=3.6 watered_h_ago=43 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.6 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T01:10:59.541Z INFO hub event=analysis state=OK moisture_pct=57.5 vpd_kpa=1.12 k=nan days=3.6 watered_h_ago=43 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.6 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T01:15:59.541Z INFO hub event=analysis state=OK moisture_pct=57.5 vpd_kpa=1.12 k=nan days=3.6 watered_h_ago=43 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.6 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T01:20:59.541Z INFO hub event=analysis state=OK moisture_pct=57.5 vpd_kpa=1.13 k=nan days=3.6 watered_h_ago=43 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.6 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T01:25:59.541Z INFO hub event=analysis state=OK moisture_pct=57.5 vpd_kpa=1.13 k=nan days=3.6 watered_h_ago=43 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.6 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T01:30:59.541Z INFO hub event=analysis state=OK moisture_pct=57.5 vpd_kpa=1.13 k=nan days=3.6 watered_h_ago=43 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.6 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T01:35:59.541Z INFO hub event=analysis state=OK moisture_pct=57.5 vpd_kpa=1.13 k=nan days=3.6 watered_h_ago=43 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.6 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T01:40:59.541Z INFO hub event=analysis state=OK moisture_pct=57.5 vpd_kpa=1.13 k=nan days=3.6 watered_h_ago=43 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.6 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T01:45:59.541Z INFO hub event=analysis state=OK moisture_pct=57.5 vpd_kpa=1.13 k=nan days=3.6 watered_h_ago=43 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.6 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T01:50:59.541Z INFO hub event=analysis state=OK moisture_pct=57.6 vpd_kpa=1.12 k=nan days=3.6 watered_h_ago=43 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.6 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T01:55:59.541Z INFO hub event=analysis state=OK moisture_pct=57.6 vpd_kpa=1.12 k=nan days=3.6 watered_h_ago=43 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.6 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T02:00:59.541Z INFO hub event=analysis state=OK moisture_pct=57.6 vpd_kpa=1.10 k=nan days=3.6 watered_h_ago=44 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.6 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T02:05:59.541Z INFO hub event=analysis state=OK moisture_pct=58.0 vpd_kpa=1.10 k=nan days=3.4 watered_h_ago=44 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.4 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T02:10:59.541Z INFO hub event=analysis state=OK moisture_pct=58.0 vpd_kpa=1.10 k=nan days=3.4 watered_h_ago=44 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.4 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T02:15:59.541Z INFO hub event=analysis state=OK moisture_pct=58.0 vpd_kpa=1.10 k=nan days=3.4 watered_h_ago=44 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.4 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T02:20:59.541Z INFO hub event=analysis state=OK moisture_pct=58.0 vpd_kpa=1.10 k=nan days=3.4 watered_h_ago=44 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.4 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T02:25:59.541Z INFO hub event=analysis state=OK moisture_pct=58.0 vpd_kpa=1.10 k=nan days=3.4 watered_h_ago=44 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.4 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T02:30:59.541Z INFO hub event=analysis state=OK moisture_pct=58.0 vpd_kpa=1.09 k=nan days=3.4 watered_h_ago=44 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.4 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T02:35:59.541Z INFO hub event=analysis state=OK moisture_pct=58.0 vpd_kpa=1.09 k=nan days=3.4 watered_h_ago=44 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.4 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T02:40:59.541Z INFO hub event=analysis state=OK moisture_pct=58.0 vpd_kpa=1.09 k=nan days=3.4 watered_h_ago=44 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.4 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T02:45:59.541Z INFO hub event=analysis state=OK moisture_pct=58.1 vpd_kpa=1.09 k=nan days=3.5 watered_h_ago=44 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.5 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T02:50:59.541Z INFO hub event=analysis state=OK moisture_pct=58.1 vpd_kpa=1.09 k=nan days=3.5 watered_h_ago=44 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.5 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T02:55:59.541Z INFO hub event=analysis state=OK moisture_pct=58.1 vpd_kpa=1.09 k=nan days=3.5 watered_h_ago=44 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.5 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T03:00:59.541Z INFO hub event=analysis state=OK moisture_pct=58.1 vpd_kpa=1.06 k=nan days=3.5 watered_h_ago=45 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.5 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T03:05:59.541Z INFO hub event=analysis state=OK moisture_pct=58.0 vpd_kpa=1.06 k=nan days=3.3 watered_h_ago=45 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.3 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T03:10:59.541Z INFO hub event=analysis state=OK moisture_pct=58.0 vpd_kpa=1.07 k=nan days=3.3 watered_h_ago=45 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.3 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T03:15:59.541Z INFO hub event=analysis state=OK moisture_pct=58.0 vpd_kpa=1.07 k=nan days=3.3 watered_h_ago=45 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.3 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T03:20:59.541Z INFO hub event=analysis state=OK moisture_pct=58.0 vpd_kpa=1.07 k=nan days=3.3 watered_h_ago=45 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.3 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T03:25:59.541Z INFO hub event=analysis state=OK moisture_pct=57.9 vpd_kpa=1.07 k=nan days=3.3 watered_h_ago=45 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.3 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T03:30:59.541Z INFO hub event=analysis state=OK moisture_pct=57.8 vpd_kpa=1.07 k=nan days=3.3 watered_h_ago=45 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.3 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T03:35:59.541Z INFO hub event=analysis state=OK moisture_pct=57.8 vpd_kpa=1.08 k=nan days=3.3 watered_h_ago=45 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.3 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T03:40:59.541Z INFO hub event=analysis state=OK moisture_pct=57.7 vpd_kpa=1.08 k=nan days=3.3 watered_h_ago=45 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.3 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T03:45:59.541Z INFO hub event=analysis state=OK moisture_pct=57.7 vpd_kpa=1.08 k=nan days=3.3 watered_h_ago=45 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.3 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T03:50:59.541Z INFO hub event=analysis state=OK moisture_pct=57.7 vpd_kpa=1.08 k=nan days=3.3 watered_h_ago=45 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.3 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T03:55:59.541Z INFO hub event=analysis state=OK moisture_pct=57.6 vpd_kpa=1.08 k=nan days=3.3 watered_h_ago=45 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.3 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T04:00:59.541Z INFO hub event=analysis state=OK moisture_pct=57.6 vpd_kpa=1.08 k=nan days=3.3 watered_h_ago=46 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.3 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T04:05:59.541Z INFO hub event=analysis state=OK moisture_pct=57.6 vpd_kpa=1.08 k=nan days=3.2 watered_h_ago=46 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.2 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T04:10:59.541Z INFO hub event=analysis state=OK moisture_pct=57.6 vpd_kpa=1.08 k=nan days=3.1 watered_h_ago=46 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.1 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T04:15:59.541Z INFO hub event=analysis state=OK moisture_pct=57.5 vpd_kpa=1.08 k=nan days=3.1 watered_h_ago=46 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.1 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T04:20:59.541Z INFO hub event=analysis state=OK moisture_pct=57.5 vpd_kpa=1.08 k=nan days=3.1 watered_h_ago=46 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.1 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T04:25:59.541Z INFO hub event=analysis state=OK moisture_pct=57.5 vpd_kpa=1.08 k=nan days=3.1 watered_h_ago=46 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.1 days; soil at 58% (soil trend only: still learning VPD response)"
+2026-12-09T04:30:59.541Z INFO hub event=analysis state=OK moisture_pct=57.5 vpd_kpa=1.08 k=nan days=3.1 watered_h_ago=46 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.1 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T04:34:08.797Z INFO supervisor event=shutdown_begin signal=15 grace_ms=5000
+2026-12-09T04:34:08.797Z INFO hub event=stop signal=15
+2026-12-09T04:34:08.797Z INFO climate_sampler event=stop signal=15
+2026-12-09T04:34:08.797Z INFO soil_sampler event=stop signal=15
+2026-12-09T04:34:08.798Z INFO supervisor event=child_exit name=climate pid=1764 code=0 uptime_ms=16089308
+2026-12-09T04:34:08.799Z INFO supervisor event=child_exit name=hub pid=1763 code=0 uptime_ms=16089308
+2026-12-09T04:34:08.799Z INFO supervisor event=child_exit name=soil pid=1765 code=0 uptime_ms=16089308
+2026-12-09T04:34:08.799Z INFO supervisor event=shutdown_complete
+2026-12-09T04:34:16.311Z INFO supervisor event=supervisor_start pid=2228 children=3 hb_timeout_s=30
+2026-12-09T04:34:16.312Z INFO supervisor event=child_start name=hub pid=2232 attempt=1
+2026-12-09T04:34:16.312Z INFO supervisor event=child_start name=climate_sampler pid=2233 attempt=1
+2026-12-09T04:34:16.313Z INFO supervisor event=child_start name=soil_sampler pid=2234 attempt=1
+2026-12-09T04:34:16.315Z INFO hub event=storage_open file=climate.csv last_seq=0
+2026-12-09T04:34:16.315Z INFO hub event=storage_open file=soil.csv last_seq=0
+2026-12-09T04:34:16.315Z INFO hub event=analysis_loaded soil_rows=0 climate_rows=0
+2026-12-09T04:34:16.315Z INFO climate_sampler event=config bus=/tmp/orchid-soak.jIrqvo/bus addr=0x44
+2026-12-09T04:34:16.316Z INFO hub event=start sock=/tmp/orchid-soak.jIrqvo/hub.sock dir=/tmp/orchid-soak.jIrqvo/data soil_wet_v=1.400 soil_dry_v=2.600
+2026-12-09T04:34:16.316Z INFO hub event=analysis state=NO_DATA moisture_pct=nan vpd_kpa=nan k=nan days=nan watered_h_ago=-1 soil_stale=1 climate_stale=1 soil_only=0 dropped=0 reason="no soil readings in the last 7 days"
+2026-12-09T04:34:16.316Z INFO climate_sampler event=start interval_s=30 sock=/tmp/orchid-soak.jIrqvo/hub.sock
+2026-12-09T04:34:16.315Z INFO soil_sampler event=config bus=/tmp/orchid-soak.jIrqvo/bus addr=0x48 ch=0 reads=16
+2026-12-09T04:34:16.316Z INFO soil_sampler event=start interval_s=60 sock=/tmp/orchid-soak.jIrqvo/hub.sock
+2026-12-09T04:34:16.329Z INFO climate_sampler event=hub_connected sock=/tmp/orchid-soak.jIrqvo/hub.sock
+2026-12-09T04:34:16.329Z INFO hub event=peer_connected fd=11
+2026-12-09T04:34:16.497Z INFO soil_sampler event=hub_connected sock=/tmp/orchid-soak.jIrqvo/hub.sock
+2026-12-09T04:34:16.497Z INFO hub event=peer_connected fd=12
+2026-12-09T04:34:20.746Z INFO climate_sampler event=stop signal=2
+2026-12-09T04:34:20.746Z INFO soil_sampler event=stop signal=2
+2026-12-09T04:34:20.746Z INFO supervisor event=shutdown_begin signal=2 grace_ms=5000
+2026-12-09T04:34:20.747Z INFO hub event=stop signal=2
+2026-12-09T04:34:20.747Z INFO supervisor event=child_exit name=climate_sampler pid=2233 code=0 uptime_ms=4436
+2026-12-09T04:34:20.747Z INFO supervisor event=child_exit name=soil_sampler pid=2234 code=0 uptime_ms=4436
+2026-12-09T04:34:20.748Z INFO supervisor event=child_exit name=hub pid=2232 code=0 uptime_ms=4436
+2026-12-09T04:34:20.748Z INFO supervisor event=shutdown_complete
+2026-12-09T04:34:20.000Z INFO soak event=interrupted
+2026-12-09T04:34:20.000Z INFO soak event=csv_saved file=/home/sgorchid/orchidmonitor/CS370-Term-Project/data/soak-20261209T043416Z-climate.csv
+2026-12-09T04:34:20.000Z INFO soak event=csv_saved file=/home/sgorchid/orchidmonitor/CS370-Term-Project/data/soak-20261209T043416Z-soil.csv
+2026-12-09T04:34:20.000Z INFO soak event=csv_saved file=/home/sgorchid/orchidmonitor/CS370-Term-Project/data/soak-20261209T043416Z-procs.csv
+2026-12-09T04:35:46.770Z INFO supervisor event=supervisor_start pid=2321 children=3 hb_timeout_s=30
+2026-12-09T04:35:46.771Z INFO supervisor event=child_start name=hub pid=2325 attempt=1
+2026-12-09T04:35:46.772Z INFO supervisor event=child_start name=climate_sampler pid=2326 attempt=1
+2026-12-09T04:35:46.773Z INFO supervisor event=child_start name=soil_sampler pid=2327 attempt=1
+2026-12-09T04:35:46.774Z INFO hub event=storage_open file=climate.csv last_seq=0
+2026-12-09T04:35:46.774Z INFO climate_sampler event=config bus=/tmp/orchid-soak.POujR9/bus addr=0x44
+2026-12-09T04:35:46.774Z INFO hub event=storage_open file=soil.csv last_seq=0
+2026-12-09T04:35:46.774Z INFO climate_sampler event=start interval_s=30 sock=/tmp/orchid-soak.POujR9/hub.sock
+2026-12-09T04:35:46.774Z INFO hub event=analysis_loaded soil_rows=0 climate_rows=0
+2026-12-09T04:35:46.774Z INFO hub event=start sock=/tmp/orchid-soak.POujR9/hub.sock dir=/tmp/orchid-soak.POujR9/data soil_wet_v=1.400 soil_dry_v=2.600
+2026-12-09T04:35:46.774Z INFO hub event=analysis state=NO_DATA moisture_pct=nan vpd_kpa=nan k=nan days=nan watered_h_ago=-1 soil_stale=1 climate_stale=1 soil_only=0 dropped=0 reason="no soil readings in the last 7 days"
+2026-12-09T04:35:46.775Z INFO soil_sampler event=config bus=/tmp/orchid-soak.POujR9/bus addr=0x48 ch=0 reads=16
+2026-12-09T04:35:46.775Z INFO soil_sampler event=start interval_s=60 sock=/tmp/orchid-soak.POujR9/hub.sock
+2026-12-09T04:35:46.788Z INFO climate_sampler event=hub_connected sock=/tmp/orchid-soak.POujR9/hub.sock
+2026-12-09T04:35:46.788Z INFO hub event=peer_connected fd=11
+2026-12-09T04:35:46.956Z INFO soil_sampler event=hub_connected sock=/tmp/orchid-soak.POujR9/hub.sock
+2026-12-09T04:35:46.956Z INFO hub event=peer_connected fd=12
+2026-12-09T04:40:30.529Z INFO supervisor event=shutdown_begin signal=15 grace_ms=5000
+2026-12-09T04:40:30.529Z INFO hub event=stop signal=15
+2026-12-09T04:40:30.529Z INFO climate_sampler event=stop signal=15
+2026-12-09T04:40:30.530Z INFO soil_sampler event=stop signal=15
+2026-12-09T04:40:30.531Z INFO supervisor event=child_exit name=hub pid=2325 code=0 uptime_ms=283760
+2026-12-09T04:40:30.531Z INFO supervisor event=child_exit name=climate_sampler pid=2326 code=0 uptime_ms=283761
+2026-12-09T04:40:30.531Z INFO supervisor event=child_exit name=soil_sampler pid=2327 code=0 uptime_ms=283761
+2026-12-09T04:40:30.532Z INFO supervisor event=shutdown_complete
+2026-12-09T04:40:34.000Z INFO soak event=check result=FAIL check=supervisor-died
+2026-12-09T04:40:34.000Z INFO soak event=csv_saved file=/home/sgorchid/orchidmonitor/CS370-Term-Project/data/soak-20261209T043546Z-climate.csv
+2026-12-09T04:40:34.000Z INFO soak event=csv_saved file=/home/sgorchid/orchidmonitor/CS370-Term-Project/data/soak-20261209T043546Z-soil.csv
+2026-12-09T04:40:34.000Z INFO soak event=csv_saved file=/home/sgorchid/orchidmonitor/CS370-Term-Project/data/soak-20261209T043546Z-procs.csv
+=== soak summary: 2026-12-09T04:40:34Z, 72000s, work dir /tmp/orchid-soak.POujR9
+  child_exit: 3
+  child_restart_scheduled: 0
+  sensor_degraded: 0
+  sensor_recovered: 0
+  hub_lost: 0
+  hub_connected: 2
+  csv_truncated: 0
+  record_rejected: 0
+  climate.csv rows: 10
+  soil.csv rows: 5
+  supervisor: rss_kb first=1484 max=1484 last=1484, cpu_pct avg=0.00 peak=0.00, pids=1
+  hub: rss_kb first=1596 max=1596 last=1596, cpu_pct avg=0.00 peak=0.00, pids=1
+  climate_sampler: rss_kb first=1504 max=1504 last=1504, cpu_pct avg=0.00 peak=0.00, pids=1
+  soil_sampler: rss_kb first=1496 max=1496 last=1496, cpu_pct avg=0.01 peak=0.01, pids=1
+  checks: 0 pass, 1 fail, 0 skip
+  FAIL supervisor-died
+2026-12-09T04:42:47.594Z INFO supervisor event=supervisor_start pid=2761 children=3 hb_timeout_s=30
+2026-12-09T04:42:47.594Z INFO supervisor event=child_start name=hub pid=2765 attempt=1
+2026-12-09T04:42:47.595Z INFO supervisor event=child_start name=climate_sampler pid=2766 attempt=1
+2026-12-09T04:42:47.596Z INFO supervisor event=child_start name=soil_sampler pid=2767 attempt=1
+2026-12-09T04:42:47.598Z INFO climate_sampler event=config bus=/tmp/orchid-soak.q3RWSN/bus addr=0x44
+2026-12-09T04:42:47.598Z INFO soil_sampler event=config bus=/tmp/orchid-soak.q3RWSN/bus addr=0x48 ch=0 reads=16
+2026-12-09T04:42:47.598Z INFO climate_sampler event=start interval_s=30 sock=/tmp/orchid-soak.q3RWSN/hub.sock
+2026-12-09T04:42:47.598Z INFO soil_sampler event=start interval_s=60 sock=/tmp/orchid-soak.q3RWSN/hub.sock
+2026-12-09T04:42:47.598Z INFO hub event=storage_open file=climate.csv last_seq=536
+2026-12-09T04:42:47.599Z INFO hub event=storage_open file=soil.csv last_seq=3117
+2026-12-09T04:42:47.612Z WARN climate_sampler event=hub_lost why=connect err=No such file or directory
+2026-12-09T04:42:47.615Z INFO hub event=analysis_loaded soil_rows=3117 climate_rows=536
+2026-12-09T04:42:47.615Z INFO hub event=start sock=/tmp/orchid-soak.q3RWSN/hub.sock dir=/tmp/orchid-soak.q3RWSN/data soil_wet_v=1.400 soil_dry_v=2.600
+2026-12-09T04:42:47.615Z INFO hub event=analysis state=OK moisture_pct=57.5 vpd_kpa=1.08 k=nan days=3.1 watered_h_ago=46 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.1 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T04:42:47.779Z INFO soil_sampler event=hub_connected sock=/tmp/orchid-soak.q3RWSN/hub.sock
+2026-12-09T04:42:47.779Z INFO hub event=peer_connected fd=11
+2026-12-09T04:43:17.610Z INFO climate_sampler event=hub_connected sock=/tmp/orchid-soak.q3RWSN/hub.sock
+2026-12-09T04:43:17.610Z INFO hub event=peer_connected fd=12
+2026-12-09T04:47:47.615Z INFO hub event=analysis state=OK moisture_pct=57.4 vpd_kpa=1.08 k=nan days=3.1 watered_h_ago=46 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.1 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T04:52:47.615Z INFO hub event=analysis state=OK moisture_pct=57.4 vpd_kpa=1.08 k=nan days=3.1 watered_h_ago=46 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.1 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T04:57:47.615Z INFO hub event=analysis state=OK moisture_pct=57.4 vpd_kpa=1.08 k=nan days=3.1 watered_h_ago=46 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.1 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T05:02:47.615Z INFO hub event=analysis state=OK moisture_pct=57.4 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=47 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T05:07:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=47 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T05:12:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=47 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T05:17:47.615Z INFO hub event=analysis state=OK moisture_pct=57.3 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=47 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T05:22:47.615Z INFO hub event=analysis state=OK moisture_pct=57.3 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=47 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T05:27:47.615Z INFO hub event=analysis state=OK moisture_pct=57.3 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=47 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T05:32:47.615Z INFO hub event=analysis state=OK moisture_pct=57.3 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=47 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T05:37:47.615Z INFO hub event=analysis state=OK moisture_pct=57.3 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=47 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T05:42:47.615Z INFO hub event=analysis state=OK moisture_pct=57.3 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=47 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T05:47:47.615Z INFO hub event=analysis state=OK moisture_pct=57.3 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=47 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T05:52:47.615Z INFO hub event=analysis state=OK moisture_pct=57.3 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=47 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T05:57:47.615Z INFO hub event=analysis state=OK moisture_pct=57.3 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=47 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T06:02:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.08 k=nan days=2.9 watered_h_ago=48 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T06:07:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=48 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T06:12:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=48 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T06:17:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=48 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T06:22:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.08 k=nan days=2.9 watered_h_ago=48 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T06:27:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.08 k=nan days=2.9 watered_h_ago=48 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T06:32:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=48 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T06:37:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=48 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T06:42:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=48 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T06:47:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=48 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T06:52:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=48 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T06:57:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.08 k=nan days=3.0 watered_h_ago=48 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.0 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T07:02:47.615Z INFO hub event=analysis state=OK moisture_pct=57.3 vpd_kpa=1.08 k=nan days=2.9 watered_h_ago=49 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T07:07:47.615Z INFO hub event=analysis state=OK moisture_pct=57.3 vpd_kpa=1.08 k=nan days=2.9 watered_h_ago=49 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T07:12:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.08 k=nan days=2.9 watered_h_ago=49 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T07:17:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=49 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T07:22:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=49 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T07:27:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=49 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T07:32:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=49 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T07:37:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=49 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T07:42:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=49 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T07:42:52.000Z INFO soak event=inject fault=kill9 name=climate_sampler pid=2766
+2026-12-09T07:42:52.694Z WARN hub event=peer_lost fd=12 why=eof
+2026-12-09T07:42:52.695Z WARN supervisor event=child_exit name=climate_sampler pid=2766 signal=9 uptime_ms=10805100
+2026-12-09T07:42:52.695Z INFO supervisor event=child_restart_scheduled name=climate_sampler delay_ms=1000
+2026-12-09T07:42:52.000Z INFO soak event=check result=PASS check=kill9-climate_sampler
+2026-12-09T07:42:53.694Z INFO supervisor event=child_start name=climate_sampler pid=14414 attempt=2
+2026-12-09T07:42:53.696Z INFO climate_sampler event=config bus=/tmp/orchid-soak.q3RWSN/bus addr=0x44
+2026-12-09T07:42:53.696Z INFO climate_sampler event=start interval_s=30 sock=/tmp/orchid-soak.q3RWSN/hub.sock
+2026-12-09T07:42:53.710Z INFO climate_sampler event=hub_connected sock=/tmp/orchid-soak.q3RWSN/hub.sock
+2026-12-09T07:42:53.710Z INFO hub event=peer_connected fd=12
+2026-12-09T07:42:53.000Z INFO soak event=check result=PASS check=restart-climate_sampler
+2026-12-09T07:47:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=49 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T07:52:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=49 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T07:57:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=49 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T08:02:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=50 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T08:07:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=50 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T08:12:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=50 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T08:17:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=50 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T08:22:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=50 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T08:27:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=50 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T08:32:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=50 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T08:37:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=50 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T08:42:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=50 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T08:47:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=50 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T08:52:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=50 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T08:57:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.07 k=nan days=2.9 watered_h_ago=50 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T09:02:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.06 k=nan days=2.8 watered_h_ago=51 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T09:07:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.06 k=nan days=2.8 watered_h_ago=51 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T09:12:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.06 k=nan days=2.8 watered_h_ago=51 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T09:17:47.615Z INFO hub event=analysis state=OK moisture_pct=57.2 vpd_kpa=1.06 k=nan days=2.8 watered_h_ago=51 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T09:22:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.06 k=nan days=2.8 watered_h_ago=51 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T09:27:47.615Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.06 k=nan days=2.8 watered_h_ago=51 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T09:32:47.615Z INFO hub event=analysis state=OK moisture_pct=57.0 vpd_kpa=1.06 k=nan days=2.8 watered_h_ago=51 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T09:37:47.615Z INFO hub event=analysis state=OK moisture_pct=57.0 vpd_kpa=1.06 k=nan days=2.8 watered_h_ago=51 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T09:42:47.615Z INFO hub event=analysis state=OK moisture_pct=57.0 vpd_kpa=1.06 k=nan days=2.8 watered_h_ago=51 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T09:47:47.615Z INFO hub event=analysis state=OK moisture_pct=57.0 vpd_kpa=1.06 k=nan days=2.8 watered_h_ago=51 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T09:52:47.615Z INFO hub event=analysis state=OK moisture_pct=57.0 vpd_kpa=1.06 k=nan days=2.8 watered_h_ago=51 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T09:57:47.615Z INFO hub event=analysis state=OK moisture_pct=57.0 vpd_kpa=1.06 k=nan days=2.8 watered_h_ago=51 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T10:02:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=52 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T10:07:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=52 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T10:12:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=52 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T10:17:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=52 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T10:22:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=52 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T10:27:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=52 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T10:32:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=52 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T10:37:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=52 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T10:42:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=52 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T10:42:52.000Z INFO soak event=inject fault=kill9 name=soil_sampler pid=2767
+2026-12-09T10:42:52.587Z WARN supervisor event=child_exit name=soil_sampler pid=2767 signal=9 uptime_ms=21604992
+2026-12-09T10:42:52.587Z INFO supervisor event=child_restart_scheduled name=soil_sampler delay_ms=1000
+2026-12-09T10:42:52.587Z WARN hub event=peer_lost fd=11 why=eof
+2026-12-09T10:42:52.000Z INFO soak event=check result=PASS check=kill9-soil_sampler
+2026-12-09T10:42:53.586Z INFO supervisor event=child_start name=soil_sampler pid=25961 attempt=2
+2026-12-09T10:42:53.588Z INFO soil_sampler event=config bus=/tmp/orchid-soak.q3RWSN/bus addr=0x48 ch=0 reads=16
+2026-12-09T10:42:53.589Z INFO soil_sampler event=start interval_s=60 sock=/tmp/orchid-soak.q3RWSN/hub.sock
+2026-12-09T10:42:53.000Z INFO soak event=check result=PASS check=restart-soil_sampler
+2026-12-09T10:42:53.760Z INFO soil_sampler event=hub_connected sock=/tmp/orchid-soak.q3RWSN/hub.sock
+2026-12-09T10:42:53.760Z INFO hub event=peer_connected fd=11
+2026-12-09T10:47:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=52 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T10:52:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=52 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T10:57:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=52 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T11:02:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=53 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T11:07:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=53 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T11:12:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=53 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T11:17:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=53 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T11:22:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=53 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T11:27:47.615Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=53 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T11:32:47.615Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=53 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T11:37:47.615Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=53 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T11:42:47.615Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=53 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T11:47:47.615Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=53 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T11:52:47.615Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=53 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T11:57:47.615Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.05 k=nan days=2.8 watered_h_ago=53 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T12:02:47.615Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.04 k=nan days=2.8 watered_h_ago=54 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T12:07:47.615Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.04 k=nan days=2.8 watered_h_ago=54 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T12:12:47.615Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.04 k=nan days=2.8 watered_h_ago=54 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T12:17:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.04 k=nan days=2.8 watered_h_ago=54 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T12:22:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.04 k=nan days=2.8 watered_h_ago=54 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T12:27:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.04 k=nan days=2.8 watered_h_ago=54 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T12:32:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.04 k=nan days=2.8 watered_h_ago=54 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T12:37:47.615Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.04 k=nan days=2.8 watered_h_ago=54 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T12:42:47.615Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.04 k=nan days=2.8 watered_h_ago=54 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T12:47:47.615Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.04 k=nan days=2.8 watered_h_ago=54 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T12:52:47.615Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.04 k=nan days=2.8 watered_h_ago=54 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T12:57:47.615Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.04 k=nan days=2.8 watered_h_ago=54 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T13:02:47.615Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=55 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T13:07:47.615Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=55 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T13:12:47.615Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=55 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T13:17:47.615Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=55 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T13:22:47.615Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=55 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T13:27:47.615Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=55 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T13:32:47.615Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=55 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T13:37:47.615Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=55 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T13:42:47.615Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=55 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T13:42:52.000Z INFO soak event=inject fault=kill9 name=hub pid=2765
+2026-12-09T13:42:52.564Z WARN supervisor event=child_exit name=hub pid=2765 signal=9 uptime_ms=32404970
+2026-12-09T13:42:52.564Z INFO supervisor event=child_restart_scheduled name=hub delay_ms=1000
+2026-12-09T13:42:52.000Z INFO soak event=check result=PASS check=kill9-hub
+2026-12-09T13:42:53.564Z INFO supervisor event=child_start name=hub pid=37568 attempt=2
+2026-12-09T13:42:53.566Z INFO hub event=storage_open file=climate.csv last_seq=1616
+2026-12-09T13:42:53.566Z INFO hub event=storage_open file=soil.csv last_seq=3658
+2026-12-09T13:42:53.591Z INFO hub event=analysis_loaded soil_rows=3658 climate_rows=1616
+2026-12-09T13:42:53.591Z INFO hub event=start sock=/tmp/orchid-soak.q3RWSN/hub.sock dir=/tmp/orchid-soak.q3RWSN/data soil_wet_v=1.400 soil_dry_v=2.600
+2026-12-09T13:42:53.591Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=55 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T13:42:53.000Z INFO soak event=check result=PASS check=restart-hub
+2026-12-09T13:42:53.707Z WARN climate_sampler event=hub_lost why=send err=Broken pipe
+2026-12-09T13:42:53.768Z WARN soil_sampler event=hub_lost why=send err=Broken pipe
+2026-12-09T13:42:54.000Z INFO soak event=check result=PASS check=hub-lost-seen
+2026-12-09T13:43:23.708Z INFO climate_sampler event=hub_connected sock=/tmp/orchid-soak.q3RWSN/hub.sock
+2026-12-09T13:43:23.708Z INFO hub event=peer_connected fd=11
+2026-12-09T13:43:23.000Z INFO soak event=check result=PASS check=hub-reconnect
+2026-12-09T13:43:53.755Z INFO soil_sampler event=hub_connected sock=/tmp/orchid-soak.q3RWSN/hub.sock
+2026-12-09T13:43:53.755Z INFO hub event=peer_connected fd=12
+2026-12-09T13:47:53.591Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=55 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T13:52:53.591Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=55 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T13:57:53.591Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=55 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T14:02:53.591Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.02 k=nan days=2.8 watered_h_ago=56 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T14:07:53.591Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.02 k=nan days=2.8 watered_h_ago=56 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T14:12:53.591Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.02 k=nan days=2.8 watered_h_ago=56 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.8 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T14:17:53.591Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=56 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T14:22:53.591Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=56 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T14:27:53.591Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=56 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T14:32:53.591Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=56 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T14:37:53.591Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=56 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T14:42:53.591Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=56 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T14:47:53.591Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=56 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T14:52:53.591Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=56 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T14:57:53.591Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=56 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T15:02:53.591Z INFO hub event=analysis state=OK moisture_pct=56.4 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=57 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T15:07:53.591Z INFO hub event=analysis state=OK moisture_pct=56.4 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=57 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T15:12:53.591Z INFO hub event=analysis state=OK moisture_pct=56.3 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=57 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T15:17:53.591Z INFO hub event=analysis state=OK moisture_pct=56.4 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=57 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T15:22:53.591Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=57 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T15:27:53.591Z INFO hub event=analysis state=OK moisture_pct=56.4 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=57 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T15:32:53.591Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=57 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T15:37:53.591Z INFO hub event=analysis state=OK moisture_pct=56.4 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=57 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T15:42:53.591Z INFO hub event=analysis state=OK moisture_pct=56.4 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=57 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T15:47:53.591Z INFO hub event=analysis state=OK moisture_pct=56.4 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=57 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T15:52:53.591Z INFO hub event=analysis state=OK moisture_pct=56.3 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=57 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T15:57:53.591Z INFO hub event=analysis state=OK moisture_pct=56.3 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=57 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T16:02:53.591Z INFO hub event=analysis state=OK moisture_pct=55.7 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=58 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T16:07:53.591Z INFO hub event=analysis state=OK moisture_pct=55.8 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=58 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T16:12:53.591Z INFO hub event=analysis state=OK moisture_pct=55.7 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=58 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T16:17:53.591Z INFO hub event=analysis state=OK moisture_pct=55.7 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=58 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T16:22:53.591Z INFO hub event=analysis state=OK moisture_pct=55.7 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=58 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T16:27:53.591Z INFO hub event=analysis state=OK moisture_pct=55.7 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=58 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T16:32:53.591Z INFO hub event=analysis state=OK moisture_pct=55.7 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=58 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T16:37:53.591Z INFO hub event=analysis state=OK moisture_pct=55.7 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=58 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T16:42:52.000Z INFO soak event=inject fault=torn_row file=climate.csv pid=37568
+2026-12-09T16:42:52.958Z WARN supervisor event=child_exit name=hub pid=37568 signal=9 uptime_ms=10799393
+2026-12-09T16:42:52.958Z INFO supervisor event=child_restart_scheduled name=hub delay_ms=1000
+2026-12-09T16:42:53.707Z WARN climate_sampler event=hub_lost why=send err=Broken pipe
+2026-12-09T16:42:53.770Z WARN soil_sampler event=hub_lost why=send err=Broken pipe
+2026-12-09T16:42:53.957Z INFO supervisor event=child_start name=hub pid=49241 attempt=3
+2026-12-09T16:42:53.959Z WARN hub event=csv_truncated path=/tmp/orchid-soak.q3RWSN/data/climate.csv bytes=45
+2026-12-09T16:42:53.959Z INFO hub event=storage_open file=climate.csv last_seq=1975
+2026-12-09T16:42:53.959Z INFO hub event=storage_open file=soil.csv last_seq=3837
+2026-12-09T16:42:53.000Z INFO soak event=check result=PASS check=torn-row-cut
+2026-12-09T16:42:53.000Z INFO soak event=check result=PASS check=restart-hub
+2026-12-09T16:42:53.987Z INFO hub event=analysis_loaded soil_rows=3837 climate_rows=1975
+2026-12-09T16:42:53.987Z INFO hub event=start sock=/tmp/orchid-soak.q3RWSN/hub.sock dir=/tmp/orchid-soak.q3RWSN/data soil_wet_v=1.400 soil_dry_v=2.600
+2026-12-09T16:42:53.987Z INFO hub event=analysis state=OK moisture_pct=55.7 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=58 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T16:43:23.708Z INFO climate_sampler event=hub_connected sock=/tmp/orchid-soak.q3RWSN/hub.sock
+2026-12-09T16:43:23.708Z INFO hub event=peer_connected fd=11
+2026-12-09T16:43:53.755Z INFO soil_sampler event=hub_connected sock=/tmp/orchid-soak.q3RWSN/hub.sock
+2026-12-09T16:43:53.755Z INFO hub event=peer_connected fd=12
+2026-12-09T16:47:53.987Z INFO hub event=analysis state=OK moisture_pct=55.7 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=58 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T16:52:53.987Z INFO hub event=analysis state=OK moisture_pct=55.7 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=58 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T16:57:53.987Z INFO hub event=analysis state=OK moisture_pct=55.7 vpd_kpa=1.02 k=nan days=2.7 watered_h_ago=58 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T17:02:53.987Z INFO hub event=analysis state=OK moisture_pct=55.8 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=59 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T17:07:53.987Z INFO hub event=analysis state=OK moisture_pct=55.8 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=59 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T17:12:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=59 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T17:17:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=59 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T17:22:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=59 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T17:27:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=59 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T17:32:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=59 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T17:37:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=59 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T17:42:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=59 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T17:47:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=59 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T17:52:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=59 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T17:57:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=59 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T18:02:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=60 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T18:07:53.987Z INFO hub event=analysis state=OK moisture_pct=55.8 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=60 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T18:12:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=60 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T18:17:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=60 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T18:22:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=60 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T18:27:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=60 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T18:32:53.987Z INFO hub event=analysis state=OK moisture_pct=55.9 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=60 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T18:37:53.987Z INFO hub event=analysis state=OK moisture_pct=55.8 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=60 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T18:42:53.987Z INFO hub event=analysis state=OK moisture_pct=55.8 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=60 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T18:47:53.987Z INFO hub event=analysis state=OK moisture_pct=55.8 vpd_kpa=1.03 k=nan days=2.7 watered_h_ago=60 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.7 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T18:52:53.987Z INFO hub event=analysis state=OK moisture_pct=59.8 vpd_kpa=1.03 k=nan days=3.1 watered_h_ago=60 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.1 days; soil at 60% (soil trend only: still learning VPD response)"
+2026-12-09T18:54:53.697Z WARN climate_sampler event=i2c_write_failed err=Input/output error
+2026-12-09T18:54:53.697Z WARN climate_sampler event=sensor_degraded status=IO_ERR
+2026-12-09T18:55:23.697Z WARN climate_sampler event=i2c_write_failed err=Input/output error
+2026-12-09T18:55:53.711Z INFO climate_sampler event=sensor_recovered down_s=60
+2026-12-09T18:57:53.987Z INFO hub event=analysis state=OK moisture_pct=61.3 vpd_kpa=1.03 k=nan days=3.2 watered_h_ago=60 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 3.2 days; soil at 61% (soil trend only: still learning VPD response)"
+2026-12-09T19:02:53.987Z INFO hub event=analysis state=OK moisture_pct=56.9 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=61 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T19:07:53.987Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=61 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T19:12:53.987Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=61 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T19:17:53.987Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=61 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T19:22:53.987Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=61 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T19:27:53.987Z INFO hub event=analysis state=OK moisture_pct=56.9 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=61 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T19:32:53.987Z INFO hub event=analysis state=OK moisture_pct=56.9 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=61 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T19:37:53.987Z INFO hub event=analysis state=OK moisture_pct=57.0 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=61 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T19:42:53.000Z INFO soak event=inject fault=unplug name=climate_sampler bus=/dev/null
+2026-12-09T19:42:53.094Z WARN hub event=peer_lost fd=11 why=eof
+2026-12-09T19:42:53.094Z WARN supervisor event=child_exit name=climate_sampler pid=14414 signal=9 uptime_ms=43199400
+2026-12-09T19:42:53.094Z INFO supervisor event=child_restart_scheduled name=climate_sampler delay_ms=1000
+2026-12-09T19:42:53.987Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=61 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T19:42:54.094Z INFO supervisor event=child_start name=climate_sampler pid=60821 attempt=3
+2026-12-09T19:42:54.096Z INFO climate_sampler event=config bus=/tmp/orchid-soak.q3RWSN/bus addr=0x44
+2026-12-09T19:42:54.096Z INFO climate_sampler event=start interval_s=30 sock=/tmp/orchid-soak.q3RWSN/hub.sock
+2026-12-09T19:42:54.096Z WARN climate_sampler event=i2c_bind_failed bus=/tmp/orchid-soak.q3RWSN/bus addr=0x44 err=Inappropriate ioctl for device
+2026-12-09T19:42:54.096Z WARN climate_sampler event=sensor_degraded status=IO_ERR
+2026-12-09T19:42:54.096Z INFO climate_sampler event=hub_connected sock=/tmp/orchid-soak.q3RWSN/hub.sock
+2026-12-09T19:42:54.096Z INFO hub event=peer_connected fd=11
+2026-12-09T19:42:54.000Z INFO soak event=check result=PASS check=unplug-degraded
+2026-12-09T19:42:54.000Z INFO soak event=inject fault=replug name=climate_sampler bus=/dev/i2c-1
+2026-12-09T19:43:24.110Z INFO climate_sampler event=sensor_recovered down_s=30
+2026-12-09T19:43:24.000Z INFO soak event=check result=PASS check=unplug-recovered
+2026-12-09T19:47:53.987Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=61 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T19:52:53.987Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=61 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T19:57:53.987Z INFO hub event=analysis state=OK moisture_pct=57.1 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=61 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T20:02:53.987Z INFO hub event=analysis state=OK moisture_pct=56.9 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=62 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T20:07:53.987Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=62 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T20:12:53.987Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=62 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T20:17:53.987Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=62 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T20:22:53.987Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=62 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T20:27:53.987Z INFO hub event=analysis state=OK moisture_pct=56.8 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=62 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T20:32:53.987Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=62 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T20:37:53.987Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=62 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T20:42:53.987Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=62 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T20:47:53.987Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=62 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T20:52:53.987Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=62 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T20:57:53.987Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=62 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T21:02:53.987Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=63 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T21:07:53.987Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=63 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T21:12:53.987Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.03 k=nan days=2.9 watered_h_ago=63 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T21:17:53.987Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=63 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T21:22:53.987Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=63 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T21:27:53.987Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=63 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T21:32:53.987Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=63 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T21:37:53.987Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=63 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T21:42:53.987Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=63 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T21:47:53.987Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=63 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T21:52:53.987Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=63 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T21:57:53.987Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=63 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T22:02:53.987Z INFO hub event=analysis state=OK moisture_pct=56.4 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=64 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T22:07:53.987Z INFO hub event=analysis state=OK moisture_pct=56.4 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=64 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T22:12:53.987Z INFO hub event=analysis state=OK moisture_pct=56.4 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=64 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T22:17:53.987Z INFO hub event=analysis state=OK moisture_pct=56.4 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=64 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T22:22:53.987Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=64 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 56% (soil trend only: still learning VPD response)"
+2026-12-09T22:27:53.987Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=64 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T22:32:53.987Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=64 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T22:37:53.987Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=64 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T22:42:48.000Z INFO soak event=inject fault=bad_message
+2026-12-09T22:42:48.454Z INFO hub event=peer_connected fd=13
+2026-12-09T22:42:48.454Z WARN hub event=record_rejected why=bad_len len=1
+2026-12-09T22:42:48.454Z WARN hub event=peer_lost fd=13 why=eof
+2026-12-09T22:42:48.000Z INFO soak event=check result=PASS check=bad-message-rejected
+2026-12-09T22:42:53.987Z INFO hub event=analysis state=OK moisture_pct=56.5 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=64 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T22:47:53.987Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=64 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T22:52:53.987Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=64 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T22:57:53.987Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.04 k=nan days=2.9 watered_h_ago=64 soil_stale=0 climate_stale=0 soil_only=1 dropped=0 reason="dry in 2.9 days; soil at 57% (soil trend only: still learning VPD response)"
+2026-12-09T23:02:53.987Z INFO hub event=analysis state=OK moisture_pct=57.0 vpd_kpa=1.04 k=0.611 days=2.4 watered_h_ago=65 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.4 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-09T23:07:53.987Z INFO hub event=analysis state=OK moisture_pct=57.0 vpd_kpa=1.04 k=0.612 days=2.4 watered_h_ago=65 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.4 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-09T23:12:53.987Z INFO hub event=analysis state=OK moisture_pct=57.0 vpd_kpa=1.04 k=0.614 days=2.4 watered_h_ago=65 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.4 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-09T23:17:53.987Z INFO hub event=analysis state=OK moisture_pct=56.9 vpd_kpa=1.04 k=0.614 days=2.4 watered_h_ago=65 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.4 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-09T23:22:53.987Z INFO hub event=analysis state=OK moisture_pct=56.9 vpd_kpa=1.04 k=0.615 days=2.4 watered_h_ago=65 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.4 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-09T23:27:53.987Z INFO hub event=analysis state=OK moisture_pct=56.9 vpd_kpa=1.04 k=0.615 days=2.4 watered_h_ago=65 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.4 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-09T23:32:53.987Z INFO hub event=analysis state=OK moisture_pct=56.9 vpd_kpa=1.04 k=0.615 days=2.4 watered_h_ago=65 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.4 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-09T23:37:53.987Z INFO hub event=analysis state=OK moisture_pct=56.9 vpd_kpa=1.04 k=0.616 days=2.4 watered_h_ago=65 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.4 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-09T23:42:53.987Z INFO hub event=analysis state=OK moisture_pct=56.9 vpd_kpa=1.04 k=0.617 days=2.4 watered_h_ago=65 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.4 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-09T23:47:53.987Z INFO hub event=analysis state=OK moisture_pct=56.9 vpd_kpa=1.04 k=0.617 days=2.4 watered_h_ago=65 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.4 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-09T23:52:53.987Z INFO hub event=analysis state=OK moisture_pct=56.9 vpd_kpa=1.04 k=0.617 days=2.4 watered_h_ago=65 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.4 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-09T23:57:53.987Z INFO hub event=analysis state=OK moisture_pct=56.9 vpd_kpa=1.04 k=0.618 days=2.4 watered_h_ago=65 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.4 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-10T00:02:53.987Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.03 k=0.601 days=2.5 watered_h_ago=66 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.5 days; soil at 57%, VPD 1.03 kPa (moderate air)"
+2026-12-10T00:07:53.987Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.03 k=0.599 days=2.5 watered_h_ago=66 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.5 days; soil at 57%, VPD 1.03 kPa (moderate air)"
+2026-12-10T00:12:53.987Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.04 k=0.598 days=2.5 watered_h_ago=66 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.5 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-10T00:17:53.987Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.04 k=0.596 days=2.5 watered_h_ago=66 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.5 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-10T00:22:53.987Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.04 k=0.597 days=2.5 watered_h_ago=66 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.5 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-10T00:27:53.987Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.04 k=0.598 days=2.5 watered_h_ago=66 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.5 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-10T00:32:53.987Z INFO hub event=analysis state=OK moisture_pct=56.7 vpd_kpa=1.04 k=0.598 days=2.5 watered_h_ago=66 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.5 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-10T00:37:53.987Z INFO hub event=analysis state=OK moisture_pct=56.6 vpd_kpa=1.04 k=0.599 days=2.5 watered_h_ago=66 soil_stale=0 climate_stale=0 soil_only=0 dropped=0 reason="dry in 2.5 days; soil at 57%, VPD 1.04 kPa (moderate air)"
+2026-12-10T00:42:53.000Z INFO soak event=inject fault=kill9 name=supervisor pid=2761
+2026-12-10T00:42:53.173Z INFO soil_sampler event=stop signal=15
+2026-12-10T00:42:53.173Z INFO hub event=stop signal=15
+2026-12-10T00:42:53.173Z INFO climate_sampler event=stop signal=15
+2026-12-10T00:42:56.000Z INFO soak event=check result=PASS check=pdeathsig
+2026-12-10T00:42:56.000Z INFO soak event=csv_saved file=/home/sgorchid/orchidmonitor/CS370-Term-Project/data/soak-20261209T044247Z-climate.csv
+2026-12-10T00:42:56.000Z INFO soak event=csv_saved file=/home/sgorchid/orchidmonitor/CS370-Term-Project/data/soak-20261209T044247Z-soil.csv
+2026-12-10T00:42:56.000Z INFO soak event=csv_saved file=/home/sgorchid/orchidmonitor/CS370-Term-Project/data/soak-20261209T044247Z-procs.csv
+=== soak summary: 2026-12-10T00:42:56Z, 72000s, work dir /tmp/orchid-soak.q3RWSN
+  child_exit: 5
+  child_restart_scheduled: 5
+  sensor_degraded: 2
+  sensor_recovered: 2
+  hub_lost: 5
+  hub_connected: 9
+  csv_truncated: 1
+  record_rejected: 1
+  climate.csv rows: 2934 (536 seeded, 2398 added by this run)
+  soil.csv rows: 4316 (3117 seeded, 1199 added by this run)
+  supervisor: rss_kb first=1500 max=1500 last=1500, cpu_pct avg=0.01 peak=0.01, pids=1
+  hub: rss_kb first=1720 max=1728 last=1728, cpu_pct avg=0.00 peak=0.01, pids=3
+  climate_sampler: rss_kb first=1492 max=1508 last=1508, cpu_pct avg=0.00 peak=0.01, pids=3
+  soil_sampler: rss_kb first=1420 max=1492 last=1492, cpu_pct avg=0.01 peak=0.02, pids=2
+  checks: 14 pass, 0 fail, 0 skip
+  PASS kill9-climate_sampler
+  PASS restart-climate_sampler
+  PASS kill9-soil_sampler
+  PASS restart-soil_sampler
+  PASS kill9-hub
+  PASS restart-hub
+  PASS hub-lost-seen
+  PASS hub-reconnect
+  PASS torn-row-cut
+  PASS restart-hub
+  PASS unplug-degraded
+  PASS unplug-recovered
+  PASS bad-message-rejected
+  PASS pdeathsig
