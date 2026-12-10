@@ -22,8 +22,9 @@ BINS         := $(BUILD)/bin/hub $(BUILD)/bin/climate_sampler $(BUILD)/bin/soil_
                 $(BUILD)/supervisor/supervisor $(BUILD)/stub/fake_child
 UNIT_TESTS   := $(addprefix $(BUILD)/tests/,test_log test_crc test_record test_csvlog \
                 test_sht40 test_ads1115 test_hub test_backoff test_analysis)
-SCRIPT_TESTS := tests/test_fake_child.sh tests/test_supervisor.sh
+SCRIPT_TESTS := tests/test_fake_child.sh tests/test_supervisor.sh tests/test_ui.sh
 SUP_RUNNER   ?=
+PYTHON       ?= python3
 
 .PHONY: all test asan memcheck picheck soak soakcheck clean
 .SECONDARY: # keep objects built by pattern-rule chains
@@ -60,6 +61,7 @@ $(BUILD)/tests/test_backoff: $(SUP_OBJS)
 test: $(UNIT_TESTS) $(BINS)
 	@for t in $(UNIT_TESTS); do echo "== $$t"; $(RUNNER) ./$$t || exit 1; done
 	@for s in $(SCRIPT_TESTS); do echo "== $$s"; SUP_RUNNER="$(SUP_RUNNER)" sh $$s $(BUILD) || exit 1; done
+	@echo "== ui/test_orchid_ui.py"; PYTHONDONTWRITEBYTECODE=1 $(PYTHON) -m unittest discover -s ui -q
 
 asan:
 	$(MAKE) BUILD=build-asan \

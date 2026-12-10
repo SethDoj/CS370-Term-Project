@@ -4,8 +4,10 @@
 #include "../common/log.h"
 
 #include <errno.h>
+#include <fcntl.h>
 #include <limits.h>
 #include <math.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -174,6 +176,8 @@ int hub_handle_msg(struct hub *h, const void *buf, size_t len)
         return HUB_STORE_FAILED;
     }
     h->seq[r.sensor_id] = seq;
+    h->latest[r.sensor_id] =
+        (struct hub_latest){ .at = now, .status = r.status, .value = { r.value[0], r.value[1] } };
     // Only stored readings are analyzed, so a restart rebuilds the same state.
     if (r.status == REC_OK || r.status == REC_PARTIAL) {
         if (r.sensor_id == SENSOR_CLIMATE)
@@ -182,4 +186,212 @@ int hub_handle_msg(struct hub *h, const void *buf, size_t len)
             analysis_add_soil(&h->an, now.tv_sec, r.value[0]);
     }
     return HUB_WRITTEN;
+}
+
+// Snapshot JSON is built in a fixed buffer. Any overflow fails the whole
+// snapshot instead of writing a cut-off file.
+struct jbuf {
+    char s[HUB_SNAPSHOT_MAX];
+    size_t len;
+    int overflow;
+};
+
+__attribute__((format(printf, 2, 3))) static void jb_printf(struct jbuf *b, const char *fmt, ...)
+{
+    va_list ap;
+
+    if (b->overflow)
+        return;
+    va_start(ap, fmt);
+    int n = vsnprintf(b->s + b->len, sizeof b->s - b->len, fmt, ap);
+    va_end(ap);
+    if (n < 0 || (size_t)n >= sizeof b->s - b->len) {
+        b->overflow = 1;
+        return;
+    }
+    b->len += (size_t)n;
+}
+
+// `"key":`, preceded by a comma unless it opens an object.
+static void jb_key(struct jbuf *b, const char *key)
+{
+    if (b->len > 0 && b->s[b->len - 1] != '{')
+        jb_printf(b, ",");
+    jb_printf(b, "\"%s\":", key);
+}
+
+// A JSON string, or null for s == NULL.
+static void jb_str(struct jbuf *b, const char *key, const char *s)
+{
+    jb_key(b, key);
+    if (s == NULL) {
+        jb_printf(b, "null");
+        return;
+    }
+    jb_printf(b, "\"");
+    for (const unsigned char *p = (const unsigned char *)s; *p != '\0'; p++) {
+        if (*p == '"' || *p == '\\')
+            jb_printf(b, "\\%c", *p);
+        else if (*p == '\n')
+            jb_printf(b, "\\n");
+        else if (*p < 0x20)
+            jb_printf(b, "\\u%04x", *p);
+        else
+            jb_printf(b, "%c", *p);
+    }
+    jb_printf(b, "\"");
+}
+
+// A number with prec decimals; NaN and infinities become null.
+static void jb_num(struct jbuf *b, const char *key, double v, int prec)
+{
+    jb_key(b, key);
+    if (isfinite(v))
+        jb_printf(b, "%.*f", prec, v);
+    else
+        jb_printf(b, "null");
+}
+
+static void jb_bool(struct jbuf *b, const char *key, unsigned v)
+{
+    jb_key(b, key);
+    jb_printf(b, v ? "true" : "false");
+}
+
+// A UTC time string from unix seconds, or null for 0.
+static void jb_time(struct jbuf *b, const char *key, int64_t t)
+{
+    char when[32];
+
+    if (t == 0) {
+        jb_str(b, key, NULL);
+        return;
+    }
+    format_time(when, sizeof when, (struct timespec){ .tv_sec = (time_t)t });
+    jb_str(b, key, when);
+}
+
+// One sensor's newest stored record. Values are null unless the record is
+// OK or PARTIAL, just as in the CSV files.
+static void snapshot_sensor(struct jbuf *b, const struct hub *h, enum sensor_id id)
+{
+    const struct hub_latest *l = &h->latest[id];
+    int seen = l->at.tv_sec != 0 || l->at.tv_nsec != 0;
+    int good = seen && (l->status == REC_OK || l->status == REC_PARTIAL);
+    char when[32];
+
+    jb_key(b, id == SENSOR_CLIMATE ? "climate" : "soil");
+    jb_printf(b, "{");
+    if (seen)
+        format_time(when, sizeof when, l->at);
+    jb_str(b, "at", seen ? when : NULL);
+    jb_key(b, "hub_seq");
+    jb_printf(b, "%u", h->seq[id]);
+    jb_str(b, "status", seen ? record_status_name(l->status) : NULL);
+    if (id == SENSOR_CLIMATE) {
+        jb_num(b, "temp_c", good ? l->value[0] : NAN, 2);
+        jb_num(b, "rh_pct", good ? l->value[1] : NAN, 2);
+    } else {
+        jb_num(b, "volts", good ? l->value[0] : NAN, 4);
+        jb_num(b, "moisture_pct", good ? analysis_moisture(&h->an, l->value[0]) : NAN, 1);
+    }
+    jb_printf(b, "}");
+}
+
+int hub_write_snapshot(const struct hub *h, const struct analysis_result *res,
+                       int64_t analysis_at, const char *dir, const char **why)
+{
+    static struct jbuf b; // 4 KiB: kept off the stack; the hub is single-threaded
+    char path[PATH_MAX], tmp[PATH_MAX];
+    struct timespec now = { 0 };
+    char when[32];
+    int fd = -1;
+    int rc, err;
+
+    *why = NULL;
+    int n1 = snprintf(path, sizeof path, "%s/%s", dir, HUB_STATUS_FILE);
+    int n2 = snprintf(tmp, sizeof tmp, "%s/%s.tmp", dir, HUB_STATUS_FILE);
+    if (n1 < 0 || (size_t)n1 >= sizeof path || n2 < 0 || (size_t)n2 >= sizeof tmp) {
+        *why = "path_too_long";
+        errno = ENAMETOOLONG;
+        return -1;
+    }
+
+    b.len = 0;
+    b.overflow = 0;
+    if (clock_gettime(CLOCK_REALTIME, &now) != 0)
+        now = (struct timespec){ 0 };
+    format_time(when, sizeof when, now);
+    jb_printf(&b, "{");
+    jb_str(&b, "generated_at", when);
+    jb_key(&b, "analysis");
+    jb_printf(&b, "{");
+    jb_time(&b, "at", analysis_at);
+    jb_str(&b, "state", analysis_state_name(res->state));
+    jb_num(&b, "moisture_pct", res->moisture_pct, 1);
+    jb_num(&b, "vpd_kpa", res->vpd_kpa, 2);
+    jb_num(&b, "k", res->k, 3);
+    jb_num(&b, "days_until_dry", res->days_until_dry, 1);
+    jb_time(&b, "last_watered", res->last_watered);
+    jb_bool(&b, "soil_stale", res->soil_stale);
+    jb_bool(&b, "climate_stale", res->climate_stale);
+    jb_bool(&b, "soil_only", res->soil_only);
+    jb_str(&b, "reason", res->reason);
+    jb_printf(&b, "}");
+    snapshot_sensor(&b, h, SENSOR_SOIL);
+    snapshot_sensor(&b, h, SENSOR_CLIMATE);
+    jb_key(&b, "dropped");
+    jb_printf(&b, "%u", h->an.dropped);
+    // The UI converts its history to moisture % with the hub's own calibration.
+    jb_key(&b, "config");
+    jb_printf(&b, "{");
+    jb_num(&b, "v_wet", h->an.v_wet, 3);
+    jb_num(&b, "v_dry", h->an.v_dry, 3);
+    jb_num(&b, "water_at_pct", WATER_AT_PCT, 1);
+    jb_printf(&b, "}");
+    jb_printf(&b, "}\n");
+    if (b.overflow) {
+        *why = "too_big";
+        errno = EOVERFLOW;
+        return -1;
+    }
+
+    fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+    if (fd < 0) {
+        *why = "open";
+        goto fail;
+    }
+    for (size_t off = 0; off < b.len;) {
+        ssize_t w = write(fd, b.s + off, b.len - off);
+        if (w < 0 && errno == EINTR)
+            continue;
+        if (w <= 0) {
+            if (w == 0)
+                errno = EIO;
+            *why = "write";
+            goto fail;
+        }
+        off += (size_t)w;
+    }
+    rc = close(fd);
+    fd = -1;
+    if (rc != 0) {
+        *why = "close";
+        goto fail;
+    }
+    if (rename(tmp, path) != 0) {
+        *why = "rename";
+        goto fail;
+    }
+    return 0;
+
+fail:
+    err = errno;
+    if (fd >= 0)
+        close(fd);
+    // Best effort: after a failed open there is usually no tmp file to remove.
+    // The caller reports the step that failed; this one is not separately logged.
+    unlink(tmp);
+    errno = err;
+    return -1;
 }

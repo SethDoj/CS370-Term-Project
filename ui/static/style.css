@@ -1,0 +1,159 @@
+:root {
+  --bg: #f6f5f2;
+  --card: #ffffff;
+  --text: #1d1d1b;
+  --muted: #6b6a66;
+  --border: #e3e1dc;
+  --ok: #2f7d4f;
+  --ok-bg: #e6f3ea;
+  --water: #b4441c;
+  --water-bg: #fbe9e1;
+  --learn: #375f9e;
+  --learn-bg: #e7eef9;
+  --none: #6b6a66;
+  --none-bg: #efeeeb;
+  --warn-bg: #fff4d6;
+  --warn-border: #e7c766;
+  --series: #257de0; /* 4.13:1 on the light card */
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615;
+    --card: #20201e;
+    --text: #ecebe7;
+    --muted: #a19f99;
+    --border: #34332f;
+    --ok: #7fcf9c;
+    --ok-bg: #1d3326;
+    --water: #f29a74;
+    --water-bg: #3c2219;
+    --learn: #8fb1ea;
+    --learn-bg: #1f2a3d;
+    --none: #a19f99;
+    --none-bg: #2a2927;
+    --warn-bg: #3a3218;
+    --warn-border: #7a6526;
+    --series: #338ced; /* 4.75:1 on the dark card */
+    --grid: #303030;
+    --axis: #474747;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+main { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; }
+
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+h1 { font-size: 1.4rem; margin: 0 0 12px; }
+h2 { font-size: 1.8rem; margin: 2px 0 6px; }
+h3 { font-size: 1rem; margin: 0 0 8px; }
+p { margin: 0; }
+.muted { color: var(--muted); font-size: 0.9rem; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.banner {
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+.banner-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); }
+
+.state { border-left-width: 6px; }
+.state-label { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.75rem; color: var(--muted); }
+.state[data-state="OK"] { border-left-color: var(--ok); background: var(--ok-bg); }
+.state[data-state="OK"] h2 { color: var(--ok); }
+.state[data-state="WATER_NOW"] { border-left-color: var(--water); background: var(--water-bg); }
+.state[data-state="WATER_NOW"] h2 { color: var(--water); }
+.state[data-state="LEARNING"] { border-left-color: var(--learn); background: var(--learn-bg); }
+.state[data-state="LEARNING"] h2 { color: var(--learn); }
+.state[data-state="NO_DATA"] { border-left-color: var(--none); background: var(--none-bg); }
+#state-reason { margin-bottom: 4px; }
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.tiles .card { margin: 0; }
+.tile-label { font-size: 0.85rem; color: var(--muted); }
+.tile-value { font-size: 1.6rem; font-weight: 600; white-space: nowrap; }
+.tile-value .unit { font-size: 0.95rem; font-weight: 500; color: var(--muted); }
+
+.sensors ul { list-style: none; margin: 0; padding: 0; }
+.sensors li { padding: 6px 0; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.sensor-name { min-width: 12em; }
+
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 1px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--none-bg);
+  color: var(--none);
+}
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+.badge.bad { background: var(--water-bg); color: var(--water); }
+.badge.stale { background: var(--warn-bg); color: var(--text); }
+
+body.hub-stale .state, body.hub-stale .tiles { opacity: 0.55; }
+
+/* History charts */
+.history-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.history-head h3 { margin: 0; }
+.range { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.range button {
+  font: inherit; font-size: 0.85rem;
+  padding: 4px 12px;
+  border: 0; background: transparent; color: var(--muted); cursor: pointer;
+}
+.range button + button { border-left: 1px solid var(--border); }
+.range button[aria-pressed="true"] { background: var(--none-bg); color: var(--text); font-weight: 600; }
+.range button:focus-visible { outline: 2px solid var(--series); outline-offset: -2px; }
+
+.readout { min-height: 1.5em; margin: 6px 0 4px; font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.readout strong { color: var(--text); }
+.readout .sep { margin: 0 6px; }
+
+.chart-block { margin-top: 10px; }
+.chart-block h4 { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.chart svg:focus-visible { outline: 2px solid var(--series); outline-offset: 2px; border-radius: 4px; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .baseline { stroke: var(--axis); stroke-width: 1; }
+.chart .tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .point { fill: var(--series); stroke: var(--card); stroke-width: 2; }
+.chart .threshold { stroke: var(--water); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.chart .threshold-label { fill: var(--muted); font-size: 11px; }
+.chart .empty { fill: var(--muted); font-size: 13px; }
+.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.chart .hit { fill: transparent; cursor: crosshair; touch-action: pan-y; }
+.history.loading .chart, .history.loading .readout { opacity: 0.55; }
+
+.history details { margin-top: 12px; font-size: 0.9rem; }
+.history summary { cursor: pointer; color: var(--muted); }
+.table-wrap { max-height: 320px; overflow: auto; margin-top: 8px; }
+.history table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.history th, .history td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.history th:first-child, .history td:first-child { text-align: left; }
+.history thead th { position: sticky; top: 0; background: var(--card); color: var(--muted); font-weight: 600; }

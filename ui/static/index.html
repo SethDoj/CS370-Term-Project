@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orchid Sitter</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Orchid Sitter</h1>
+      <p id="updated" class="muted">Connecting…</p>
+    </header>
+
+    <div id="banner-hub" class="banner banner-warn" hidden></div>
+    <div id="banner-i2c" class="banner banner-warn" hidden>
+      Both sensors are failing at once. That usually means the shared I²C bus or its wiring,
+      not the sensors themselves. Check the cable to the sensor board.
+    </div>
+
+    <section id="state-card" class="card state" data-state="NO_DATA" aria-live="polite">
+      <p class="state-label">Advice</p>
+      <h2 id="state-title">Waiting for the hub…</h2>
+      <p id="state-reason"></p>
+      <p id="last-watered" class="muted"></p>
+    </section>
+
+    <section class="tiles" aria-label="Current readings">
+      <div class="card tile"><p class="tile-label">Soil moisture</p><p class="tile-value" id="v-moisture">–</p></div>
+      <div class="card tile"><p class="tile-label">Days until dry</p><p class="tile-value" id="v-days">–</p></div>
+      <div class="card tile"><p class="tile-label">Temperature</p><p class="tile-value" id="v-temp">–</p></div>
+      <div class="card tile"><p class="tile-label">Humidity</p><p class="tile-value" id="v-rh">–</p></div>
+      <div class="card tile"><p class="tile-label" title="Vapour-pressure deficit, mean over the last 24 hours">VPD (24 h)</p><p class="tile-value" id="v-vpd">–</p></div>
+    </section>
+
+    <section id="history" class="card history" aria-labelledby="history-title">
+      <div class="history-head">
+        <h3 id="history-title">History</h3>
+        <div class="range" role="group" aria-label="Time range">
+          <button type="button" data-hours="24" aria-pressed="true">24 hours</button>
+          <button type="button" data-hours="168" aria-pressed="false">7 days</button>
+        </div>
+      </div>
+      <p id="readout" class="readout" aria-live="polite">Hover, tap or use the arrow keys on a chart to read values.</p>
+      <div class="chart-block"><h4>Soil moisture (%)</h4><div class="chart" id="c-moisture"></div></div>
+      <div class="chart-block"><h4>Temperature (°C)</h4><div class="chart" id="c-temp"></div></div>
+      <div class="chart-block"><h4>Humidity (%)</h4><div class="chart" id="c-rh"></div></div>
+      <details>
+        <summary>Show as table</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Time</th><th scope="col">Moisture %</th><th scope="col">Temp °C</th><th scope="col">Humidity %</th><th scope="col">VPD kPa</th></tr></thead>
+            <tbody id="h-table"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section class="card sensors" aria-label="Sensor health">
+      <h3>Sensors</h3>
+      <ul>
+        <li><span class="sensor-name">Soil probe</span> <span id="b-soil" class="badge">–</span> <span id="t-soil" class="muted"></span></li>
+        <li><span class="sensor-name">Temperature / humidity</span> <span id="b-climate" class="badge">–</span> <span id="t-climate" class="muted"></span></li>
+      </ul>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
